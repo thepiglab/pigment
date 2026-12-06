@@ -1,0 +1,33 @@
+# Python / build caches
+__pycache__/
+*.py[cod]
+*.so
+*.o
+build/
+dist/
+*.egg-info/
+.cache/
+
+# Data, checkpoints, and bulk model weights (hosted on Hugging Face)
+data/
+out/
+logs*/
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.onnx
+*.onnx.data
+*.npz
+*.npy
+*.nii
+*.nii.gz
+*.png
+*.svg
+*.csv
+
+# Cluster / local runner scripts
+*.sbatch
+*.slurm
+launch_*.sh
+.DS_Store
