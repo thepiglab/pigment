@@ -96,6 +96,24 @@ flowchart TB
 | **`PIGMENT-33`** | 33-class Head CT parcellation | BA4 (`M1_post`), `M1_ant`, S1, Broca, Wernicke, SMA, Insula, Deep GM, Ventricles, WM, Brainstem/Cerebellum | `220M`, `123.5M`, `55M`, Browser WASM (`19.0 MB`) | High-throughput M1 / browser |
 | **`PIGMENT-MRI2CT v4 & v5`** | Standalone 3D T1w MRI → Full-HU CT | Label-free `-1024..+2048 HU` synthesis (`128×160×96` v4 + `0.67 mm` `224×256×160` v5 & Black Forest Labs `FLUX.2` 3D World Model / LoRA) | `v4` (`28.6M` / `10.4M` ONNX), `v5-PhotoSharp` (`29M`), `v5-WM-Bridge` (`240M` `FLUX.2` 3D DiT), `v5-FLUX.2-LoRA-3D` (`4B` + `186 MB` LoRA) | PyTorch GPU/CPU, ONNXRuntime, HF Space |
 
+### `PIGMENT-101 v1` vs. `v2` Official `2×2` Locked Test Benchmark
+
+Evaluated strictly on isolated held-out real Head CTs (**0 patient or biometric overlap**): `v1` Old Locked Test (`n = 142`: ISLES-24, Sun Yat-sen, SynthRAD2023) and `v2` New Locked Test (`n = 9`: unseen SynthRAD2025 Head & Neck RT).
+
+![PIGMENT-101 v1 vs v2 Locked Test 2x2 Benchmark](docs/fig_pigment101_v1_vs_v2_2x2.png)
+
+| Model | Params | `v1` Test (`n=142`) `Mac100` | `v1` `M1` / `BA4` | Unseen H&N (`n=9`) `Mac100` | Unseen H&N `M1` / `BA4` | `ISLES-24` | `Sun Yat-sen` | `SynthRAD23` | `SynthRAD25` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `v1 57M` | `57.2M` | `0.7649` | `0.8599 / 0.8173` | `0.6656` | `0.7916 / 0.7389` | `0.7076` | `0.7931` | `0.7940` | `0.6656` |
+| **`v2 57M`** | `57.2M` | **`0.7658`** | **`0.8617 / 0.8194`** | **`0.6983` (+3.3%)** | **`0.8029 / 0.7476`** | **`0.7101`** | **`0.7933`** | **`0.7941`** | **`0.6983`** |
+| `v1 229M` | `219.6M` | `0.7654` | `0.8597 / 0.8168` | `0.6819` | `0.7941 / 0.7420` | `0.7067` | `0.7913` | `0.7981` | `0.6819` |
+| **`v2 229M`** | `219.6M` | **`0.7664`** | **`0.8604 / 0.8177`** | **`0.7039` (+2.2%)** | **`0.8079 / 0.7539`** | **`0.7086`** | **`0.7929`** | `0.7976` | **`0.7039`** |
+| `v1 1.11B (s2)` | `1,111.4M` | `0.7684` | `0.8609 / 0.8188` | `0.6786` | `0.7942 / 0.7417` | `0.7084` | `0.7964` | `0.8004` | `0.6786` |
+| **`v2 1.11B`** | `1,111.4M` | **`0.7687`** | **`0.8611 / 0.8190`** | **`0.7061` (+2.7%)** | **`0.8082 / 0.7551`** | **`0.7097`** | **`0.7967`** | `0.7998` | **`0.7061`** |
+| `v1 14M CPU (SV)` | `13.8M` | `0.7555` | `0.8574 / 0.8135` | `0.6758` | `0.7915 / 0.7365` | `0.7011` | `0.7826` | `0.7828` | `0.6758` |
+
+*Paired 10,000-resample bootstrap (`v2 1.11B` vs. `v1 1.11B s2`): zero regression on `v1` locked test (`ΔMac100 = +0.0005`, `95% CI [-0.0000, +0.0010]`, improved on `79/142` scans) and statistically significant gain on unseen `SynthRAD2025` (`ΔMac100 = +0.0274`, `95% CI [+0.0162, +0.0379]`, Wilcoxon `p = 0.0078`, improved on `8/9` scans; `VAL: +0.0224`, `p = 0.0039`, `9/9` scans).*
+
 ### `PIGMENT-MRI2CT v4` Locked Test Benchmark (`v3` vs. `v4`)
 
 Evaluated on strictly held-out multi-center paired CT+MRI cohorts (**0 patient overlap**). Anatomical preservation is scored by an **independent separate-family frozen `PIGMENT-101 229M` judge** (`resenc_ms`, excluded from MRI2CT training).
