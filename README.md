@@ -114,16 +114,28 @@ Evaluated strictly on isolated held-out real Head CTs (**0 patient or biometric 
 
 *Paired 10,000-resample bootstrap (`v2 1.11B` vs. `v1 1.11B s2`): zero regression on `v1` locked test (`ΔMac100 = +0.0005`, `95% CI [-0.0000, +0.0010]`, improved on `79/142` scans) and statistically significant gain on unseen `SynthRAD2025` (`ΔMac100 = +0.0274`, `95% CI [+0.0162, +0.0379]`, Wilcoxon `p = 0.0078`, improved on `8/9` scans; `VAL: +0.0224`, `p = 0.0039`, `9/9` scans).*
 
-### `PIGMENT-MRI2CT v4` Locked Test Benchmark (`v3` vs. `v4`)
+### `PIGMENT-MRI2CT v4` vs. `v5` Sub-mm & Black Forest Labs `FLUX.2` Locked Test Benchmark (`n = 91`)
 
-Evaluated on strictly held-out multi-center paired CT+MRI cohorts (**0 patient overlap**). Anatomical preservation is scored by an **independent separate-family frozen `PIGMENT-101 229M` judge** (`resenc_ms`, excluded from MRI2CT training).
+Evaluated on strictly held-out multi-center paired CT+MRI cohorts (**0 patient overlap**): `v1` Old Locked Test (`n = 82`: Sun Yat-sen + SynthRAD2023) and `v2` Unseen Head & Neck (`n = 9`: SynthRAD2025) at native sub-millimeter `0.67 mm` (`224×256×160`). Anatomical preservation is scored by an **independent separate-family frozen `PIGMENT-101 229M` judge** (`resenc_ms`, excluded from MRI2CT training).
 
-| Model | Label-Free | Full-HU | `v1` Test (`n=82`) Brain MAE | `v1` Test Head MAE / PSNR / SSIM | `v1` Judge Mac100 / M1 | Unseen H&N (`SynthRAD2025`, `n=9`) Brain MAE | Unseen H&N Head / Bone MAE / PSNR |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `MRI2CT-v3` (9.5M) | No | No | `5.99 HU` | — | `0.8392 / 0.9098` | `7.37 HU` | — |
-| **`v4-Lite` (10.4M, ONNX)** | **Yes** | **Yes** | `6.00 HU` | `71.2 HU / 25.70 dB / 0.862` | `0.8290 / 0.9052` | **`4.44 HU` (-40%)** | `64.0 / 173.1 HU / 27.42 dB` |
-| **`v4-FullHU` (28.6M)** | **Yes** | **Yes** | **`5.98 HU`** | `71.6 HU / 25.71 dB / 0.864` | `0.8300 / 0.9063` | **`4.45 HU` (-40%)** | `64.8 / 169.8 HU / 27.34 dB` |
-| **`v4-Synth` (28.6M)** | No | **Yes** | `6.09 HU` | `73.1 HU / 25.60 dB / 0.858` | **`0.8445 / 0.9136`** | `4.46 HU` (-39%) | **`63.3 / 171.1 HU / 27.49 dB`** |
+![PIGMENT-MRI2CT v5 + FLUX.2 Locked Test Showcase](docs/fig1_v5_flux2_showcase_locked_test.png)
+
+![2.5x Zoom High-Frequency Texture and 3D Radial FFT Power Spectrum](docs/fig2_v5_flux2_zoom_hf_texture.png)
+
+| Model | Params | `All (n=91)` Head MAE | Brain MAE | Bone MAE | PSNR / 3D SSIM | HF-FFT Err | Sharpness (`GR`, `1.0`=CT) | Judge `Mac100 / M1` | Unseen `SynthRAD25` Brain MAE |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `v4-FullHU` (Baseline) | `28.6M` | `74.2 HU` | `9.39 HU` | `222.1 HU` | `25.97 dB / 0.848` | `0.4289` | `0.253` | `0.8013 / 0.8919` | `11.61 HU` |
+| `v5-Clean` (`0.67 mm`) | `29.0M` | `73.3 HU` | **`7.64 HU`** | **`221.9 HU`** | **`26.00 dB / 0.849`** | `0.4283` | `0.269` | `0.8017 / 0.8913` | **`5.45 HU` (-53%)** |
+| **`v5-Sharp`** (`0.67 mm`, Best Judge) | `29.0M` | **`72.2 HU`** | `7.68 HU` | `231.3 HU` | `25.87 dB / 0.841` | `0.3798` | `0.365` | **`0.8046 / 0.8941`** | **`5.47 HU` (-53%)** |
+| `v5-UltraSharp` (`0.67 mm`) | `29.0M` | `72.5 HU` | `8.02 HU` | `232.7 HU` | `25.86 dB / 0.840` | `0.3515` | `0.570` | `0.8001 / 0.8932` | `5.58 HU` (-52%) |
+| **`v5-PhotoSharp`** (`0.67 mm` Fast Champion) | `29.0M` | `73.3 HU` | `8.19 HU` | `233.7 HU` | `25.79 dB / 0.839` | **`0.3500`** | **`0.640` (2.5×)** | `0.7993 / 0.8920` | `5.72 HU` (-51%) |
+| **`v5-WM-Bridge`** (`kart-wm` 3D DiT on `FLUX.2`, `K=1`) | `239.7M` | `89.5 HU` | `9.56 HU` | `254.5 HU` | `24.27 dB / 0.810` | `0.3857` | **`0.901` (Real-CT PSD)** | `0.7314 / 0.8209` | `5.85 HU` (-50%) |
+| `v5-WM-Bridge` (`K=2` Latent Ensemble) | `239.7M` | `86.5 HU` | `9.61 HU` | `244.3 HU` | `24.56 dB / 0.811` | `0.3989` | `0.897` | `0.6874 / 0.7682` | **`5.45 HU` (-53%)** |
+| `v5-FLUX.2-LoRA-3D` (`FLUX.2-klein-4B` + `r=64` LoRA) | `3,972M` | `92.6 HU` | `10.63 HU` | `254.0 HU` | `24.31 dB / 0.768` | `0.4447` | `1.258` | `0.6700 / 0.7329` | `5.54 HU` (-52%) |
+
+![v4 vs v5 vs FLUX.2 Locked Test Benchmark](docs/fig4_v5_flux2_benchmark.png)
+
+*Legacy `128×160×96` `v3` vs. `v4` baseline comparison (`n = 82` old / `n = 9` unseen H&N): `v3` (label-dependent, Brain-window only) `5.99 / 7.37 HU` vs. standalone Full-HU `v4-Lite` (`10.4M` ONNX) `6.00 / 4.44 HU` and `v4-FullHU` (`28.6M`) `5.98 / 4.45 HU`.*
 
 ---
 
