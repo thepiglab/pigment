@@ -1,28 +1,109 @@
 # PIGMENT
 
-**Whole-brain head CT parcellation (`101` & `33` structures), SOTA 3D U-Net distillation, fused Blackwell/Hopper CUDA inference, and population MMA-to-M1 endovascular route analysis.**
+**Whole-brain head CT parcellation (`101` & `33` structures), standalone 3D T1w MRI → Full-HU CT synthesis (`MRI2CT v4`), SOTA 3D U-Net distillation, fused CUDA inference, and population MMA-to-M1 endovascular route analysis.**
 
-- **Interactive Browser Viewer (Rust → WASM):** [thepiglab/bucket](https://github.com/thepiglab/bucket) · [Try it live (GitHub Pages)](https://thepiglab.github.io/bucket/) · [Hugging Face Space (`mkieffer/bucket`)](https://huggingface.co/spaces/mkieffer/bucket)
-- **Model Weights & Population Atlas (Hugging Face):** [`mkieffer/pigment-101`](https://huggingface.co/mkieffer/pigment-101) · [`mkieffer/pigment-33`](https://huggingface.co/mkieffer/pigment-33) · [`mkieffer/pigment-mma-m1-atlas`](https://huggingface.co/datasets/mkieffer/pigment-mma-m1-atlas)
+- **Interactive Spaces:** [3D CT & MMA Viewer (`mkieffer/bucket`)](https://huggingface.co/spaces/mkieffer/bucket) · [Live MRI → Full-HU CT (`mkieffer/pigment-mri2ct`)](https://huggingface.co/spaces/mkieffer/pigment-mri2ct) · [GitHub Pages Viewer](https://thepiglab.github.io/bucket/) ([thepiglab/bucket](https://github.com/thepiglab/bucket))
+- **Model Weights & Atlas (Hugging Face):** [`mkieffer/pigment-101`](https://huggingface.co/mkieffer/pigment-101) · [`mkieffer/pigment-33`](https://huggingface.co/mkieffer/pigment-33) · [`mkieffer/pigment-mri2ct`](https://huggingface.co/mkieffer/pigment-mri2ct) · [`mkieffer/pigment-mma-m1-atlas`](https://huggingface.co/datasets/mkieffer/pigment-mma-m1-atlas)
 
+## Inference Tracks
+
+```mermaid
+flowchart LR
+    CT["Raw Head CT / CTA (.nii.gz)"] --> PREP["Skull-Anchored Box + 5-ch CT Physics"]
+    PREP --> PARC["PIGMENT-101 / 33 (CUDA 57M-1.11B · CPU 14M · WASM 9.5M)"]
+    PARC --> PROJ["Native Full-Res HU-Gated Parcellation"]
+    PROJ --> MMA["Rust MMA Tracer + 2D PSF Lumen + Dijkstra Routes"]
+    MMA --> ATLAS["Population MMA-to-M1 Atlas & Figures"]
+
+    MRI["Raw 3D T1w MRI (.nii.gz) + Style (0..3)"] --> M2C["PIGMENT-MRI2CT v4 (28.6M PT · 10.4M ONNX)"]
+    M2C --> SCT["Native Full-HU Head CT (-1024..+2048 HU)"]
 ```
-Raw Head CT/CTA (.nii.gz)
-   │
-   ├─► Skull-Anchored Canonical Box + 5-ch CT Physics (0.14–0.20 ms GPU fused kernel)
-   │      └─► FrontierUNet3D (57M → 1.11B)  ──or──  Distilled 14M CPU / 18.5 MB WASM
-   │             └─► Fused Register-Resident Softmax + Mirror-TTA (0 GB prob overhead)
-   │                    └─► Full-Res Native HU-Gated Projection (0.10–0.13 ms GPU)
-   │
-   └─► Rust MMA Tree Tracer + Top-K Branch Ranker + 2D PSF Lumen Ø + Dijkstra Routes
-          └─► Population Atlas CSV + Distribution / Lateral-Head Heatmap / Route Figures
+
+---
+
+## End-to-End Annotation & Training Pipeline
+
+Standard head CT lacks the soft-tissue contrast needed to trace fine cortical gyri or deep nuclei by hand. **PIGMENT solves this by generating ground-truth annotations offline from co-registered brain MRIs, while training and running all parcellation models strictly on CT alone.**
+
+```mermaid
+flowchart TB
+    subgraph S1["1. Paired CT + T1w MRI (Gold Real-CT Supervision)"]
+        P_MRI["Paired T1w MRI (Sun Yat-sen, SynthRAD23/25, ISLES-24)"] --> FS1["FreeSurfer 8.1.0 SynthSeg (--parc --robust)"]
+        FS1 --> LBL1["101-Class & 33-Class Anatomical Labels"]
+        P_CT["Co-Registered Head CT"] --> PAIR["Paired CT + MRI-Derived Labels"]
+        LBL1 --> PAIR
+    end
+
+    subgraph S2["2. Zero-Leakage Split Gate (train/leakage_guard.py)"]
+        PAIR --> DEDUP["Patient Clustering + 3D Brain/Skull Biometric Dedup"]
+        DEDUP --> TR_REAL["TRAIN Real CTs"]
+        DEDUP --> VAL_TEST["100% Real-CT VAL & Locked Test (Strict Isolation)"]
+    end
+
+    subgraph S3["3. Train-Only Scale-Up (Never Touches VAL / Test)"]
+        M_ONLY["Unpaired Brain MRIs (Mindboggle-101, IXI, NKI-Elderly)"] --> FS2["FreeSurfer SynthSeg Labels"]
+        TR_REAL --> M2C_TR["Train PIGMENT-MRI2CT v4 (4 Scanner Styles, Full-HU)"]
+        M2C_TR --> SYNTH["Synthesize Multi-Kernel CTs (train-only)"]
+        M_ONLY --> SYNTH
+        FS2 --> SYNTH
+
+        U_CT["Unlabeled Clinical CTs & CTAs (MBH-Seg, RSNA-ICA/ICH, CQ500)"] --> BIO["Biometric Holdout Filter vs. VAL & Test"]
+        BIO --> PSEUDO["Frozen 1.11B Teacher Mirror-TTA Pseudo-Labels (train-only)"]
+    end
+
+    subgraph S4["4. Frontier CT Parcellation & Edge Distillation"]
+        TR_REAL --> FRONT["Train Frontier 3D U-Nets (57M -> 1.11B, CT-Only Input)"]
+        SYNTH --> FRONT
+        PSEUDO --> FRONT
+        FRONT --> EVAL["Model Selection Strictly on Real-CT VAL"]
+        VAL_TEST -.-> EVAL
+        FRONT --> KD["Distillation (Logit-Std + CWD + DKD + MS-DS)"]
+        KD --> DEPLOY["14M CPU ONNX · 9.5M Browser WASM · MMA-M1 Atlas"]
+    end
 ```
+
+### Modality & Annotation At a Glance
+
+| Track | Model Input (Train & Inference) | Initial Ground-Truth Source | Validation & Locked Test |
+| :--- | :--- | :--- | :--- |
+| **`PIGMENT-101` & `PIGMENT-33`** | **Head CT / CTA only** (5-ch physics + skull box; zero MRI at inference) | Offline FreeSurfer 8.1.0 `mri_synthseg --parc --robust` on co-registered T1w MRIs, transferred onto the paired CT grid | **100% real paired CTs** (zero synthetic or pseudo-labeled scans) |
+| **Train-Only Synthetic CTs** | **Head CT only** (synthesized across 4 scanner kernels) | FreeSurfer SynthSeg on unpaired T1w MRIs + `PIGMENT-MRI2CT v4` | Train split only |
+| **Train-Only Real Pseudo-Labels** | **Real clinical NCCT & CTA** (normal, ICH, aneurysm, trauma) | Frozen single-teacher `PIGMENT-101 1.11B` Mirror-TTA | Train split only (biometric-filtered against all holdouts) |
+| **`PIGMENT-MRI2CT v4`** | **Raw 3D T1w MRI + Style ID (`0..3`)** (label-free at inference) | Co-registered real Full-HU Head CT (`-1024..+2048 HU`) + frozen `PIGMENT-101` perceptual/seg supervision | **100% real paired CT+MRI** across unseen centers |
+
+### Stage-by-Stage Training Scripts
+
+| Stage | Goal | Key Details | Script |
+| :---: | :--- | :--- | :--- |
+| **0. Labels & Splits** | Generate offline MRI annotations & enforce zero leakage | FreeSurfer 8.1.0 SynthSeg → 101/33 taxonomy; patient clustering + 3D biometric brain/skull dedup | `train/prepare_ham101_dataset.py`, `train/leakage_guard.py` |
+| **1. MRI → Full-HU CT** | Train standalone 4-style MRI-to-CT synthesizer | 5-stage Style-FiLM + SE + Bottleneck-MHSA 3D U-Net; Full-HU + Bone + Brain L1 + frozen `PIGMENT-101` perceptual loss | `train/train_mri2ct_v4.py` |
+| **2. Synthetic CTs** | Expand anatomical diversity across 4 CT kernels | Synthesize multi-style train-only CTs from unpaired labeled MRIs | `train/train_mri2ct_v4.py synthesize` |
+| **3. Frontier CT Models** | Train flagship `57M → 1.11B` CT-only parcellation U-Nets | `resenc_ms`, `muP` + `NorMuon3D`, 5-ch CT physics, Hierarchical Marginal Dice, Spectral 3D Aug | `train/train_pigment101_frontier.py`, `train/train_v10_frontier.py` |
+| **4. Real-CT Self-Training** | Broaden clinical CT/CTA generalization | Single-teacher `1.11B` Mirror-TTA pseudo-labels across multi-continent NCCT/CTA cohorts (biometric-guarded) | `pigment_cuda_runtime.py --mode batch` |
+| **5. Edge Distillation** | Compress `1.11B` teacher into CPU & browser models | Beyer Consistent + Logit-Std + CWD + DKD + Multi-Scale DS + OOD BN freeze → `14M` ONNX & `9.5M` WASM | `train/distill_frontier_lab.py`, `export_onnx.py` |
+
+---
 
 ## Model Families
 
-| Family | Classes | Key Structures | Variants | Target Deployment |
-| :--- | :---: | :--- | :--- | :--- |
-| **`PIGMENT-101`** | **101** | BA4 (`M1_post`), `M1_ant`, S1, all 4 ventricles, all 16 subcortical nuclei, brainstem, cerebellum WM/cortex, all 64 Desikan-Killiany cortical gyri | `1.11B`, `500M`, `229M`, `57M`, `14M` CPU (`27 MB`), Browser WASM (`18.5 MB`) | GPU servers, CPU workstations, WebAssembly browsers |
-| **`pigment-33`** | **33** | BA4 (`M1_post`), `M1_ant`, S1, Broca, Wernicke, SMA, Insula, Deep GM, Ventricles, WM, Brainstem/Cerebellum | `123.5M`, Browser WASM (`19.0 MB`) | High-throughput M1/eloquent cortex & browser viewer |
+| Family | Task | Key Capabilities | Variants | Deployment |
+| :--- | :--- | :--- | :--- | :--- |
+| **`PIGMENT-101`** | 101-class Head CT parcellation | BA4 (`M1_post`), `M1_ant`, S1, 4 ventricles, 16 subcortical nuclei, brainstem, cerebellum, 64 cortical gyri | `1.11B`, `500M`, `229M`, `57M`, `14M` CPU (`27 MB`), Browser WASM (`18.5 MB`) | GPU servers, CPU, WebAssembly |
+| **`PIGMENT-33`** | 33-class Head CT parcellation | BA4 (`M1_post`), `M1_ant`, S1, Broca, Wernicke, SMA, Insula, Deep GM, Ventricles, WM, Brainstem/Cerebellum | `123.5M`, `55M`, Browser WASM (`19.0 MB`) | High-throughput M1 / browser |
+| **`PIGMENT-MRI2CT v4`** | Standalone 3D T1w MRI → Full-HU CT | Label-free `-1024..+2048 HU` synthesis (air, sinuses, CSF, brain, diploë, cortical bone) + 4 scanner styles | `28.6M` Full-HU (`57 MB`), `10.4M` Lite PyTorch/ONNX (`21/65 MB`), `28.6M` PixelPort Synth | PyTorch GPU/CPU, ONNXRuntime, HF Space |
+
+### `PIGMENT-MRI2CT v4` Locked Test Benchmark (`v3` vs. `v4`)
+
+Evaluated on strictly held-out multi-center paired CT+MRI cohorts (**0 patient overlap**). Anatomical preservation is scored by an **independent separate-family frozen `PIGMENT-101 229M` judge** (`resenc_ms`, excluded from MRI2CT training).
+
+| Model | Label-Free | Full-HU | `v1` Test (`n=82`) Brain MAE | `v1` Test Head MAE / PSNR / SSIM | `v1` Judge Mac100 / M1 | Unseen H&N (`SynthRAD2025`, `n=9`) Brain MAE | Unseen H&N Head / Bone MAE / PSNR |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `MRI2CT-v3` (9.5M) | No | No | `5.99 HU` | — | `0.8392 / 0.9098` | `7.37 HU` | — |
+| **`v4-Lite` (10.4M, ONNX)** | **Yes** | **Yes** | `6.00 HU` | `71.2 HU / 25.70 dB / 0.862` | `0.8290 / 0.9052` | **`4.44 HU` (-40%)** | `64.0 / 173.1 HU / 27.42 dB` |
+| **`v4-FullHU` (28.6M)** | **Yes** | **Yes** | **`5.98 HU`** | `71.6 HU / 25.71 dB / 0.864` | `0.8300 / 0.9063` | **`4.45 HU` (-40%)** | `64.8 / 169.8 HU / 27.34 dB` |
+| **`v4-Synth` (28.6M)** | No | **Yes** | `6.09 HU` | `73.1 HU / 25.60 dB / 0.858` | **`0.8445 / 0.9136`** | `4.46 HU` (-39%) | **`63.3 / 171.1 HU / 27.49 dB`** |
+
+---
 
 ## Single-GPU CUDA Inference Profiles (`bf16` + `channels_last_3d` + `fused_ops=True`)
 
@@ -34,21 +115,25 @@ Measured steady-state at `160×192×128` input resolution with [pigment_cuda_run
 | **`PIGMENT-101` 1.11B** | NVIDIA B200 (SM100) | Single-View | `2` | **425.1 ms/scan** | **8,469 scans/hr** | 22.7 GB |
 | **`PIGMENT-101` 1.11B** | NVIDIA RTX PRO 6000 (SM120) | Mirror-TTA | `2` | **1,822.4 ms/scan** | **1,975 scans/hr** | 42.4 GB |
 | **`PIGMENT-101` 1.11B** | NVIDIA RTX PRO 6000 (SM120) | Single-View | `2` | **934.0 ms/scan** | **3,854 scans/hr** | 42.4 GB |
-| **`pigment-33` 123.5M** | NVIDIA B200 (SM100) | Mirror-TTA | `8` | **177.3 ms/scan** | **20,305 scans/hr** | 34.0 GB |
-| **`pigment-33` 123.5M** | NVIDIA RTX PRO 6000 (SM120) | Mirror-TTA | `4` | **339.0 ms/scan** | **10,619 scans/hr** | 22.8 GB |
+| **`PIGMENT-33` 123.5M** | NVIDIA B200 (SM100) | Mirror-TTA | `8` | **177.3 ms/scan** | **20,305 scans/hr** | 34.0 GB |
+| **`PIGMENT-33` 123.5M** | NVIDIA RTX PRO 6000 (SM120) | Mirror-TTA | `4` | **339.0 ms/scan** | **10,619 scans/hr** | 22.8 GB |
 
 **Fused CUDA Kernel Parity vs FP32 PyTorch:** `build_5ch_max_diff = 0.0`, `tta_argmax_match = 99.99998%–100.0%`, `tta_m1_prob_max_diff = 6.1e-5` (1 FP16 ULP), `sample_master_5ch = 0.14–0.20 ms`, `project_fullres = 0.10–0.13 ms`.
+
+---
 
 ## Repository Layout
 
 | Path | Purpose |
 | :--- | :--- |
-| `pigment_cuda_runtime.py` | Standalone single-scan, batched async, and benchmark CUDA inference engine (`nibabel` or zero-dep pure-NumPy NIfTI-1 I/O) |
+| `pigment_cuda_runtime.py` | Standalone single-scan, batched async, and benchmark CUDA inference engine (`nibabel` or pure-NumPy NIfTI-1 I/O) |
 | `csrc/pigment_fused_ops.cu` | Custom fused CUDA C++ kernels auto-compiled per GPU SM (`ninja` or direct `nvcc`) |
+| `mri2ct_infer.py` | Standalone 3D T1w MRI → Full-HU (`-1024..+2048 HU`) Head CT CLI (ONNXRuntime CPU/CUDA or PyTorch, label-free) |
 | `export_onnx.py` | FP32/FP16 ONNX exporter + ONNXRuntime parity verifier (`FrontierUNet3D` & `M1U3` v4) |
 | `build_mma_m1_population_atlas.py` | Split-aware population stats aggregator + 300 DPI PNG/SVG publication figure generator |
+| `train/train_mri2ct_v4.py` | `PIGMENT-MRI2CT v4` trainer (Full-HU + PixelPort-101 supervision) & multi-style synthetic CT generator |
 | `train/train_pigment101_frontier.py` | `PIGMENT-101` full-res 3D U-Net trainer (`resenc_ms`, `muP`, `NorMuon`, Hierarchical Marginal Dice) |
-| `train/train_v10_frontier.py` | `pigment-33` full-res 3D U-Net trainer |
+| `train/train_v10_frontier.py` | `PIGMENT-33` full-res 3D U-Net trainer |
 | `train/distill_frontier_lab.py` | Controlled U-Net distillation engine (Beyer Consistent, Logit-Std, CWD, DKD, Multi-Scale DS, `--freeze-ood-bn`) |
 | `train/optimizers_v10.py` | `Muon3D`, `NorMuon3D`, `SOAP3D`, and exact `muP` parameter groups |
 | `train/leakage_guard.py` | Deterministic patient-level split governance (`train` / `val` / `locked_test`) |
@@ -59,18 +144,23 @@ Measured steady-state at `160×192×128` input resolution with [pigment_cuda_run
 ```bash
 pip install -r requirements.txt
 
-# 1. Benchmark active GPU & verify fused CUDA kernel parity
+# 1. Standalone T1w MRI -> Full-HU Head CT synthesis (ONNX CPU or PyTorch GPU, no labels needed)
+python3 mri2ct_infer.py \
+  --input subject_T1w.nii.gz --output subject_synth_ct_hu.nii.gz \
+  --model onnx/pigment_mri2ct_lite_10.4m.onnx --style 2
+
+# 2. Benchmark active GPU & verify fused CUDA kernel parity for CT parcellation
 python3 pigment_cuda_runtime.py --mode bench --ckpt pigment101_1.1B.pt --bench-batches 1,2,4
 
-# 2. High-throughput batched CT segmentation + Rust MMA route batch manifest
+# 3. High-throughput batched CT segmentation + Rust MMA route batch manifest
 python3 pigment_cuda_runtime.py --mode batch \
   --ckpt pigment101_1.1B.pt --inputs /path/to/cts/ --out-dir ./segs \
   --batch 0 --label-scheme atlas \
   --emit-mma-manifest ./mma_manifest.jsonl --route-out-dir ./routes
 
-# 3. Export compact CPU / browser checkpoint to ONNX + verify ONNXRuntime parity
+# 4. Export compact CPU / browser checkpoint to ONNX + verify ONNXRuntime parity
 python3 export_onnx.py --ckpt pigment101_cpu14m_f16.pt --out onnx/pigment101_cpu14m.onnx --verify
 
-# 4. Aggregate Rust mma-m1-dist --routes outputs into population CSV, summary JSON & figures
+# 5. Aggregate Rust mma-m1-dist --routes outputs into population CSV, summary JSON & figures
 python3 build_mma_m1_population_atlas.py --input-dir ./routes --splits ./splits.json --out-dir ./atlas
 ```
