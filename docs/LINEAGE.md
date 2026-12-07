@@ -1,0 +1,67 @@
+# PIGMENT Model & Synthesizer Lineage Ledger
+
+This ledger tracks the exact provenance between every **MRI → CT synthesizer generation (`v3`, `v4`, `v5`)** and every **CT parcellation model (`PIGMENT-101`, `PIGMENT-33`, and edge distillations)** so it is always unambiguous which synthesizer generated which training data and which models are newer standalone releases.
+
+---
+
+## Lineage Diagram
+
+```mermaid
+flowchart TB
+    subgraph SYN["MRI → CT Synthesizer Generations"]
+        M3["MRI2CT v3 (9.5M, legacy)<br/>Label-dependent · Brain-window only"]
+        M4S["MRI2CT v4-Synth (28.6M)<br/>Label-guided · 4 Styles · Full-HU"]
+        M4F["MRI2CT v4-FullHU (28.6M) & v4-Lite (10.4M)<br/>Standalone Label-Free · 128×160×96"]
+        M5["MRI2CT v5 Sub-mm 0.67mm & FLUX.2 Suite<br/>v5-Sharp (29M) · v5-PhotoSharp (29M)<br/>v5-WM-Bridge (240M 3D DiT) · v5-FLUX.2-LoRA (4B)"]
+        M5B["MRI2CT v5-Browser (10.4M FP16 ONNX)<br/>Standalone Client-Side WebGPU / WASM"]
+    end
+
+    subgraph POOLS["Train-Only Synthetic CT Pools (Zero Holdout Overlap)"]
+        P3["synth_ct_v3<br/>(3 styles)"]
+        P4["synth_ct_v4<br/>(3,768 scans · 4 styles incl. H&N)"]
+        P5["synth_ct_v5<br/>(3,768 scans · 50% v5-Sharp + 50% v5-PhotoSharp)"]
+    end
+
+    subgraph SEG["CT Parcellation Models (CT-Only Input at Inference)"]
+        V1["PIGMENT-101 v1 (57M / 229M / 500M / 1.11B)<br/>PIGMENT-33 (55M / 123.5M / 220M)<br/>v1 Edge: 14M CPU · 9.5M WASM"]
+        V2["PIGMENT-101 v2 (57M / 229M / 1.11B)<br/>+ 5,746 real pseudo-CTs + SynthRAD2025"]
+        V2E["PIGMENT-101 v2 Edge (Re-Distilled)<br/>v2 14M CPU ONNX · v2 9.5M Browser WASM"]
+        V3A["PIGMENT-101 v3 Ablation (57M)<br/>Controlled v4 vs v5 synth-CT test"]
+    end
+
+    M3 --> P3 --> V1
+    M4S --> P4 --> V2
+    M4F -. "Coarse global prior" .-> M5
+    M4S -. "Coarse prior for train-only pool" .-> P5
+    M5 --> P5
+    V2 -. "1.11B Teacher KD" .-> V2E
+    P5 --> V2E
+    P5 --> V3A
+```
+
+---
+
+## Exact Generation-by-Generation Provenance Table
+
+| Generation / Artifact | Synthetic CT Pool Used | Real Paired CTs | Real Pseudo-Labeled CTs | Teacher / Parent | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`PIGMENT-101 v1`** (`57M`, `229M`, `500M`, `1.11B`) | **`synth_ct_v3`** (`MRI2CT v3`) | `v1` 3 cohorts (`ISLES-24`, `Sun Yat-sen`, `SynthRAD23`) | `MBH-Seg` only | — | Released (`mkieffer/pigment-101`) |
+| **`PIGMENT-33`** (`55M`, `123.5M`, `220M`, `9.5M` WASM) | **`synth_ct_v3`** (`MRI2CT v3`) | `v1` 3 cohorts | `MBH-Seg` only | `123.5M` → `9.5M` WASM | Released (`mkieffer/pigment-33`) |
+| **`PIGMENT-101 v1` Edge** (`14M` CPU `0.7583`, `9.5M` WASM `0.7234`) | **`synth_ct_v3`** (`MRI2CT v3`) | `v1` 3 cohorts | `MBH-Seg` only | `v1 1.11B` (`14M`) / `v1 229M` (`9.5M`) | Released (being superseded by `v2` Edge) |
+| **`PIGMENT-101 v2`** (`57M`, `229M`, `1.11B`) | **`synth_ct_v4`** (`MRI2CT v4-Synth`, `3,768` scans) | `v2` 4 cohorts (`+SynthRAD2025` H&N) | `v2_real_pseudo` (`5,746` scans: `MBH-Seg`, `RSNA-ICA/ICH`, `CQ500`) | Warm-started from `v1` | **Active Flagship (`mkieffer/pigment-101`)** |
+| **`PIGMENT-101 v2` Edge** (`v2` `14M` CPU, `v2` `9.5M` WASM) | **`synth_ct_v5`** (`v5-Sharp` + `v5-PhotoSharp`, `3,768` scans) | `v2` 4 cohorts | `v2_real_pseudo` (`5,746` scans) | **`PIGMENT-101 v2 1.11B`** | Re-distilling now |
+| **`PIGMENT-101 v3` Ablation** (`57M`) | **`synth_ct_v5`** (`v5-Sharp` + `v5-PhotoSharp`) | `v2` 4 cohorts | `v2_real_pseudo` (`5,746` scans) | Warm-started from `v2 57M` | Controlled `v4` vs `v5` synth test |
+
+---
+
+## MRI → CT Synthesizer Versions At a Glance
+
+| Synthesizer | Role | Used to Train `PIGMENT-101`? |
+| :--- | :--- | :--- |
+| **`MRI2CT v3`** (`9.5M`, legacy) | Historical Brain-window synthesizer (requires FreeSurfer labels) | **Yes → trained `PIGMENT-101 v1` & `PIGMENT-33`** |
+| **`MRI2CT v4-Synth`** (`28.6M`) | Label-guided 4-style Full-HU synthetic CT generator | **Yes → trained `PIGMENT-101 v2` (`57M`, `229M`, `1.11B`)** |
+| **`MRI2CT v4-FullHU` / `v4-Lite`** (`28.6M` / `10.4M`) | Standalone label-free `128×160×96` Full-HU CT model & coarse prior for `v5` | Coarse global prior for `v5` |
+| **`MRI2CT v5-Sharp` / `v5-PhotoSharp`** (`29M`, `0.67 mm`) | Standalone native sub-mm high-frequency Full-HU CT champions | **No (not in `v1`/`v2`)**; now generating `synth_ct_v5` for **`v2` Edge KD & `v3` `57M` ablation** |
+| **`MRI2CT v5-WM-Bridge`** (`240M` `FLUX.2` 3D DiT) | Standalone photorealistic 3D clinical CT generator (matches real-CT radial FFT PSD) | **No** (standalone photorealistic synthesis) |
+| **`MRI2CT v5-FLUX.2-LoRA-3D`** (`4B` + `r=64` LoRA) | Pre-trained Black Forest Labs `FLUX.2-klein-base-4B` (Apache 2.0) LoRA adapter | **No** (standalone synthesis & benchmark) |
+| **`MRI2CT v5-Browser`** (`10.4M`, `~21 MB` FP16 ONNX) | Standalone single-pass high-frequency model for zero-server browser WebGPU/WASM Space | **No** (client-side browser deployment) |

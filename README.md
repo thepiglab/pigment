@@ -4,6 +4,7 @@
 
 - **Interactive Spaces:** [3D CT & MMA Viewer (`mkieffer/bucket`)](https://huggingface.co/spaces/mkieffer/bucket) · [Live MRI → Full-HU CT (`mkieffer/pigment-mri2ct`)](https://huggingface.co/spaces/mkieffer/pigment-mri2ct) · [GitHub Pages Viewer](https://thepiglab.github.io/bucket/) ([thepiglab/bucket](https://github.com/thepiglab/bucket))
 - **Model Weights & Atlas (Hugging Face):** [`mkieffer/pigment-101`](https://huggingface.co/mkieffer/pigment-101) · [`mkieffer/pigment-33`](https://huggingface.co/mkieffer/pigment-33) · [`mkieffer/pigment-mri2ct`](https://huggingface.co/mkieffer/pigment-mri2ct) · [`mkieffer/pigment-mma-m1-atlas`](https://huggingface.co/datasets/mkieffer/pigment-mma-m1-atlas)
+- **Model & Synthesizer Provenance:** See [docs/LINEAGE.md](docs/LINEAGE.md) for the exact mapping of which `MRI2CT` generation (`v3`, `v4`, `v5`) trained each `PIGMENT` release.
 
 ## Inference Tracks
 
