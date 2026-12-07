@@ -1,0 +1,32 @@
+#!/bin/bash
+#SBATCH --job-name=pigment101-train
+#SBATCH --account=<ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --qos=<QOS>
+#SBATCH --gres=gpu:<NUM_GPUS>
+#SBATCH --cpus-per-task=<CPUS_PER_TASK>
+#SBATCH --mem=<MEM>
+#SBATCH --time=<TIME>
+#SBATCH --output=logs/pigment101_%j.out
+#SBATCH --error=logs/pigment101_%j.err
+
+set -euo pipefail
+cd <WORK_DIR>
+mkdir -p logs <OUT_DIR>
+
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+NUM_GPUS="${SLURM_GPUS_ON_NODE:-1}"
+
+"${PYTHON_BIN}" -m torch.distributed.run --standalone --nproc_per_node="${NUM_GPUS}" \
+  train/train_pigment101_frontier.py \
+  --manifest <DATA_DIR>/manifest.json \
+  --real-npz-dir <DATA_DIR>/real_paired \
+  --lbl-real-dir <DATA_DIR>/pigment101_real_paired \
+  --synth-npz-dir <DATA_DIR>/synth_ct \
+  --pseudo-dir <DATA_DIR>/pseudo_ct \
+  --width 2.0 \
+  --res 160 192 128 \
+  --opt normuon \
+  --lr 0.004 \
+  --epochs 100 \
+  --out-dir <OUT_DIR>/pigment101_run

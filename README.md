@@ -1,6 +1,6 @@
 # PIGMENT
 
-**Whole-brain head CT parcellation (`101` & `33` structures), standalone 3D T1w MRI → Full-HU CT synthesis (`MRI2CT v4`), SOTA 3D U-Net distillation, fused CUDA inference, and population MMA-to-M1 endovascular route analysis.**
+**Whole-brain head CT parcellation (`101` & `33` structures), sub-millimeter 3D T1w MRI → Full-HU CT synthesis (`MRI2CT v4 / v5` + Black Forest Labs `FLUX.2`), SOTA 3D U-Net distillation, custom fused CUDA inference, and `11,730`-scan population MMA-to-M1 endovascular route analysis.**
 
 - **Interactive Spaces:** [3D CT & MMA Viewer (`mkieffer/bucket`)](https://huggingface.co/spaces/mkieffer/bucket) · [Live MRI → Full-HU CT (`mkieffer/pigment-mri2ct`)](https://huggingface.co/spaces/mkieffer/pigment-mri2ct) · [GitHub Pages Viewer](https://thepiglab.github.io/bucket/) ([thepiglab/bucket](https://github.com/thepiglab/bucket))
 - **Model Weights & Atlas (Hugging Face):** [`mkieffer/pigment-101`](https://huggingface.co/mkieffer/pigment-101) · [`mkieffer/pigment-33`](https://huggingface.co/mkieffer/pigment-33) · [`mkieffer/pigment-mri2ct`](https://huggingface.co/mkieffer/pigment-mri2ct) · [`mkieffer/pigment-mma-m1-atlas`](https://huggingface.co/datasets/mkieffer/pigment-mma-m1-atlas)
@@ -13,10 +13,12 @@ flowchart LR
     PREP --> PARC["PIGMENT-101 / 33 (CUDA 57M-1.11B · CPU 14M · WASM 9.5M)"]
     PARC --> PROJ["Native Full-Res HU-Gated Parcellation"]
     PROJ --> MMA["Rust MMA Tracer + 2D PSF Lumen + Dijkstra Routes"]
-    MMA --> ATLAS["Population MMA-to-M1 Atlas & Figures"]
+    MMA --> ATLAS["11,730-Scan Population MMA-to-M1 Atlas"]
 
     MRI["Raw 3D T1w MRI (.nii.gz) + Style (0..3)"] --> M2C["PIGMENT-MRI2CT v4 (28.6M PT · 10.4M ONNX)"]
-    M2C --> SCT["Native Full-HU Head CT (-1024..+2048 HU)"]
+    M2C --> SCT4["Full-HU CT Prior (-1024..+2048 HU)"]
+    SCT4 --> V5["v5 Sub-mm 0.67mm Refiners (PhotoSharp 3D U-Net · FLUX.2 3D World Model DiT · FLUX.2-klein-4B LoRA)"]
+    V5 --> SCT5["High-Fidelity Sub-mm Clinical Head CT"]
 ```
 
 ---
@@ -76,11 +78,13 @@ flowchart TB
 | Stage | Goal | Key Details | Script |
 | :---: | :--- | :--- | :--- |
 | **0. Labels & Splits** | Generate offline MRI annotations & enforce zero leakage | FreeSurfer 8.1.0 SynthSeg → 101/33 taxonomy; patient clustering + 3D biometric brain/skull dedup | `train/prepare_ham101_dataset.py`, `train/leakage_guard.py` |
-| **1. MRI → Full-HU CT** | Train standalone 4-style MRI-to-CT synthesizer | 5-stage Style-FiLM + SE + Bottleneck-MHSA 3D U-Net; Full-HU + Bone + Brain L1 + frozen `PIGMENT-101` perceptual loss | `train/train_mri2ct_v4.py` |
+| **1. MRI → Full-HU CT (`v4`)** | Train standalone 4-style MRI-to-CT synthesizer | 5-stage Style-FiLM + SE + Bottleneck-MHSA 3D U-Net; Full-HU + Bone + Brain L1 + frozen `PIGMENT-101` perceptual loss | `train/train_mri2ct_v4.py` |
+| **1b. Sub-mm High-Freq CT (`v5` & `FLUX.2`)** | Recover native `0.67 mm` CT grain, sulci & diploë | Native 3D Residual U-Net + Dual-Scale SN-PatchGAN + 3D FFT (`v5-PhotoSharp`); `kart-wm` 3D World Model DiT + Flow Bridge (`v5-WM-Bridge`); Zero-Drift 3D-Context `FLUX.2-klein-base-4B` LoRA (`v5-FLUX.2-LoRA-3D`) | `train/train_mri2ct_v5.py`, `train/train_mri2ct_v5_flux2_wm.py`, `train/train_mri2ct_v5_flux2_nonar.py`, `train/flux2_latents.py` |
 | **2. Synthetic CTs** | Expand anatomical diversity across 4 CT kernels | Synthesize multi-style train-only CTs from unpaired labeled MRIs | `train/train_mri2ct_v4.py synthesize` |
 | **3. Frontier CT Models** | Train flagship `57M → 1.11B` CT-only parcellation U-Nets | `resenc_ms`, `muP` + `NorMuon3D`, 5-ch CT physics, Hierarchical Marginal Dice, Spectral 3D Aug | `train/train_pigment101_frontier.py`, `train/train_v10_frontier.py` |
 | **4. Real-CT Self-Training** | Broaden clinical CT/CTA generalization | Single-teacher `1.11B` Mirror-TTA pseudo-labels across multi-continent NCCT/CTA cohorts (biometric-guarded) | `pigment_cuda_runtime.py --mode batch` |
 | **5. Edge Distillation** | Compress `1.11B` teacher into CPU & browser models | Beyer Consistent + Logit-Std + CWD + DKD + Multi-Scale DS + OOD BN freeze → `14M` ONNX & `9.5M` WASM | `train/distill_frontier_lab.py`, `export_onnx.py` |
+| **6. Locked-Test Eval** | Zero-leakage `2×2` & sub-mm CT evaluation | Paired 10,000-resample bootstrap 95% CIs, Wilcoxon tests, 3D radial FFT PSD, and frozen `PIGMENT-101 229M` anatomical judge | `train/eval_2x2_benchmark.py`, `train/eval_mri2ct_v5_locked_test.py` |
 
 ---
 
@@ -89,8 +93,8 @@ flowchart TB
 | Family | Task | Key Capabilities | Variants | Deployment |
 | :--- | :--- | :--- | :--- | :--- |
 | **`PIGMENT-101`** | 101-class Head CT parcellation | BA4 (`M1_post`), `M1_ant`, S1, 4 ventricles, 16 subcortical nuclei, brainstem, cerebellum, 64 cortical gyri | `1.11B`, `500M`, `229M`, `57M`, `14M` CPU (`27 MB`), Browser WASM (`18.5 MB`) | GPU servers, CPU, WebAssembly |
-| **`PIGMENT-33`** | 33-class Head CT parcellation | BA4 (`M1_post`), `M1_ant`, S1, Broca, Wernicke, SMA, Insula, Deep GM, Ventricles, WM, Brainstem/Cerebellum | `123.5M`, `55M`, Browser WASM (`19.0 MB`) | High-throughput M1 / browser |
-| **`PIGMENT-MRI2CT v4`** | Standalone 3D T1w MRI → Full-HU CT | Label-free `-1024..+2048 HU` synthesis (air, sinuses, CSF, brain, diploë, cortical bone) + 4 scanner styles | `28.6M` Full-HU (`57 MB`), `10.4M` Lite PyTorch/ONNX (`21/65 MB`), `28.6M` PixelPort Synth | PyTorch GPU/CPU, ONNXRuntime, HF Space |
+| **`PIGMENT-33`** | 33-class Head CT parcellation | BA4 (`M1_post`), `M1_ant`, S1, Broca, Wernicke, SMA, Insula, Deep GM, Ventricles, WM, Brainstem/Cerebellum | `220M`, `123.5M`, `55M`, Browser WASM (`19.0 MB`) | High-throughput M1 / browser |
+| **`PIGMENT-MRI2CT v4 & v5`** | Standalone 3D T1w MRI → Full-HU CT | Label-free `-1024..+2048 HU` synthesis (`128×160×96` v4 + `0.67 mm` `224×256×160` v5 & Black Forest Labs `FLUX.2` 3D World Model / LoRA) | `v4` (`28.6M` / `10.4M` ONNX), `v5-PhotoSharp` (`29M`), `v5-WM-Bridge` (`240M` `FLUX.2` 3D DiT), `v5-FLUX.2-LoRA-3D` (`4B` + `186 MB` LoRA) | PyTorch GPU/CPU, ONNXRuntime, HF Space |
 
 ### `PIGMENT-MRI2CT v4` Locked Test Benchmark (`v3` vs. `v4`)
 
@@ -128,10 +132,17 @@ Measured steady-state at `160×192×128` input resolution with [pigment_cuda_run
 | :--- | :--- |
 | `pigment_cuda_runtime.py` | Standalone single-scan, batched async, and benchmark CUDA inference engine (`nibabel` or pure-NumPy NIfTI-1 I/O) |
 | `csrc/pigment_fused_ops.cu` | Custom fused CUDA C++ kernels auto-compiled per GPU SM (`ninja` or direct `nvcc`) |
-| `mri2ct_infer.py` | Standalone 3D T1w MRI → Full-HU (`-1024..+2048 HU`) Head CT CLI (ONNXRuntime CPU/CUDA or PyTorch, label-free) |
+| `mri2ct_infer.py` | Standalone 3D T1w MRI → Full-HU (`-1024..+2048 HU`) Head CT CLI (`v4` ONNX/PyTorch, `v5` sub-mm `0.67 mm`, and `FLUX.2` LoRA) |
 | `export_onnx.py` | FP32/FP16 ONNX exporter + ONNXRuntime parity verifier (`FrontierUNet3D` & `M1U3` v4) |
 | `build_mma_m1_population_atlas.py` | Split-aware population stats aggregator + 300 DPI PNG/SVG publication figure generator |
 | `train/train_mri2ct_v4.py` | `PIGMENT-MRI2CT v4` trainer (Full-HU + PixelPort-101 supervision) & multi-style synthetic CT generator |
+| `train/train_mri2ct_v5.py` | Native `0.67 mm` `224×256×160` 3D Residual U-Net + Dual-Scale SN-PatchGAN + 3D Radial FFT trainer |
+| `train/flux2_latents.py` | Invertible 3-window Clinical RGB ↔ Full-HU (`flux_rgb_to_hu_v2`) + Black Forest Labs `AutoencoderKLFlux2` cache builder |
+| `train/train_mri2ct_v5_flux2_wm.py` | `kart-wm`-inspired `240M` 3D Slice-Sequence World Model DiT + Rectified Flow Bridge on `FLUX.2` latents |
+| `train/train_mri2ct_v5_flux2_nonar.py` | Zero-Drift Non-AR 3D-Context `FLUX.2-klein-base-4B` LoRA / Bridge trainer (helper: `train/train_mri2ct_v5_flux2_lora.py`) |
+| `train/eval_2x2_benchmark.py` | Zero-leakage `2×2` locked-test evaluator for `PIGMENT-101` (10k bootstrap CIs + Wilcoxon tests) |
+| `train/eval_mri2ct_v5_locked_test.py` | Sub-millimeter locked-test evaluator, 3D radial FFT PSD & publication figure generator for `MRI2CT v4 / v5 / FLUX.2` |
+| `slurm/` | Anonymized, cluster-agnostic HPC SLURM job templates (`*.sbatch.template`) for all training & batch inference stages |
 | `train/train_pigment101_frontier.py` | `PIGMENT-101` full-res 3D U-Net trainer (`resenc_ms`, `muP`, `NorMuon`, Hierarchical Marginal Dice) |
 | `train/train_v10_frontier.py` | `PIGMENT-33` full-res 3D U-Net trainer |
 | `train/distill_frontier_lab.py` | Controlled U-Net distillation engine (Beyer Consistent, Logit-Std, CWD, DKD, Multi-Scale DS, `--freeze-ood-bn`) |

@@ -1,0 +1,24 @@
+#!/bin/bash
+#SBATCH --job-name=mri2ct-v5-hires
+#SBATCH --account=<ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --qos=<QOS>
+#SBATCH --gres=gpu:<NUM_GPUS>
+#SBATCH --cpus-per-task=<CPUS_PER_TASK>
+#SBATCH --mem=<MEM>
+#SBATCH --time=<TIME>
+#SBATCH --output=logs/mri2ct_v5_%j.out
+#SBATCH --error=logs/mri2ct_v5_%j.err
+
+set -euo pipefail
+cd <WORK_DIR>
+mkdir -p logs <OUT_DIR>
+
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+
+"${PYTHON_BIN}" -u train/train_mri2ct_v5.py \
+  --mode sharp \
+  --cache-dir <DATA_DIR>/mri2ct_v5_hires \
+  --judge-ckpt <OUT_DIR>/pigment101_229M.pt \
+  --out-dir <OUT_DIR>/mri2ct_v5_photosharp \
+  --epochs 80

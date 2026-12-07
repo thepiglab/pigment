@@ -1,0 +1,25 @@
+#!/bin/bash
+#SBATCH --job-name=pigment-batch-infer
+#SBATCH --account=<ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --qos=<QOS>
+#SBATCH --gres=gpu:<NUM_GPUS>
+#SBATCH --cpus-per-task=<CPUS_PER_TASK>
+#SBATCH --mem=<MEM>
+#SBATCH --time=<TIME>
+#SBATCH --output=logs/batch_infer_%j.out
+#SBATCH --error=logs/batch_infer_%j.err
+
+set -euo pipefail
+cd <WORK_DIR>
+mkdir -p logs <OUT_DIR>/segs <OUT_DIR>/routes
+
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+
+"${PYTHON_BIN}" -u pigment_cuda_runtime.py --mode batch \
+  --ckpt <OUT_DIR>/pigment101_1.1B.pt \
+  --inputs <DATA_DIR>/ct_inputs/ \
+  --out-dir <OUT_DIR>/segs \
+  --batch 0 --label-scheme atlas \
+  --emit-mma-manifest <OUT_DIR>/mma_manifest.jsonl \
+  --route-out-dir <OUT_DIR>/routes
