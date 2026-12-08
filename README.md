@@ -215,4 +215,9 @@ python3 build_mma_m1_population_atlas.py --input-dir ./routes --splits ./splits.
 - **`MRI2CT v5-PhotoClean` (`28.6M`, `0.67 mm`):** New overall quantitative record on the 91-scan locked test (**`Head 72.0 HU`**, **`Brain 7.58 HU`**, `PSNR 25.91 dB`, `SSIM 0.8415`, **`Judge 0.8046 / M1 0.8933`**), eliminating tumor speckle artifacts.
 - **`MRI2CT v5-WM-Refine` (`240M` `FLUX.2` 3D World Model, Hann Zero-Drift on `v5-Sharp` Priors):** Slashes Head MAE by **`-3.5 HU`** (`K=1`: `86.0 HU`) / **`-6.7 HU`** (`K=2`: `82.8 HU`) and boosts **`Judge M1` by `+3.11%` (`0.8209 → 0.8520`)** while preserving authentic 3D clinical CT micro-texture and zero coronal/sagittal slice flicker.
 
+- **`PIGMENT-33 v2` Edge Tiers (`9.5M` Browser WASM & `14M` CPU ONNX):** `v2` `9.5M` WASM strictly beats `v1` on every split (`v1` locked test `0.8543 → 0.8564`, `SynthRAD2025` `0.7881 → 0.7940`, `Mac32 +1.56%`, `99.998%` ONNX parity); new `v2` `14M` CPU ONNX hits **`0.8653`** on `v1` locked test, **`0.8337`** on `ISLES-24`, **`0.8148`** tail `p10`, and **`0.7982` / `Mac32 0.7262`** on unseen `SynthRAD2025` — beating the `220M` `v1` GPU teacher at `16×` fewer parameters (`99.993%` ONNX parity).
+- **`MRI2CT v5-WM-Refine-v2` (`240M` `FLUX.2` 3D World Model, $\sigma=0.12$ Hann Zero-Drift):** New `FLUX.2` 3D champion on all 91 locked-test scans — **`Head 84.2 HU`** (`K=2`: **`81.3 HU`**, `-8.2 HU` vs. original), **`Brain 8.65 / 8.56 HU`**, **`PSNR 24.69 / 24.98 dB`**, **`SSIM 0.8242 / 0.8267`**, **`HF-FFT 0.3521`**, **`Judge Mac100 = 0.7517` (`+2.03%`) / `M1 = 0.8655` (`+4.46%`)**.
+
 ![v5-PhotoClean and v5-WM-Refine 91-Scan Locked-Test Visual Audit](docs/wm_and_photoclean_audit.png)
+
+![v5-WM-Refine-v2 91-Scan Locked-Test Visual Audit](docs/wm_refine_v2_audit.png)

@@ -67,8 +67,8 @@ def main():
     splits = {
         "v1_old_val": W9.load_cohort_items(LG.load_split(args.manifest, datasets=v1_ds, splits=("val",), caller="eval_p33"), args.real_npz_dir),
         "v2_new_val": W9.load_cohort_items(LG.load_split(args.manifest, datasets=v2_ds, splits=("val",), caller="eval_p33"), args.real_npz_dir),
-        "v1_old_locked_test": W9.load_cohort_items(LG.load_split(args.manifest, datasets=v1_ds, splits=("locked_test",), caller="eval_p33"), args.real_npz_dir),
-        "v2_new_locked_test": W9.load_cohort_items(LG.load_split(args.manifest, datasets=v2_ds, splits=("locked_test",), caller="eval_p33"), args.real_npz_dir),
+        "v1_old_locked_test": W9.load_cohort_items(LG.load_split(args.manifest, datasets=v1_ds, splits=("locked_test",), caller="eval_p33", allow_locked_test=True), args.real_npz_dir),
+        "v2_new_locked_test": W9.load_cohort_items(LG.load_split(args.manifest, datasets=v2_ds, splits=("locked_test",), caller="eval_p33", allow_locked_test=True), args.real_npz_dir),
     }
 
     res = {"models": {}}
