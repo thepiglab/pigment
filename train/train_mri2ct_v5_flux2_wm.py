@@ -19,7 +19,8 @@ import sys
 import time
 from collections import defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.abspath("tools/m1"))
+sys.path.insert(0, os.path.abspath("scripts_v2"))
 
 import numpy as np
 import torch
@@ -27,7 +28,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from diffusers import AutoencoderKLFlux2
 
-import flux2_latents as FL2
+import build_flux2_latents_cache as FL2
 import train_v10_frontier as F10
 import train_mri2ct_v4 as M4
 import train_mri2ct_v5 as M5
@@ -208,10 +209,11 @@ class Flux2VolumetricWorldModelDiT(nn.Module):
 
 
 class Flux2LatentCache:
-    def __init__(self, lat_dir, splits):
+    def __init__(self, lat_dir, splits, prior_dir=""):
         with open(os.path.join(lat_dir, "index.json")) as f:
             idx = json.load(f)
         self.lat_dir = lat_dir
+        self.prior_dir = prior_dir or ""
         self.entries = [e for e in idx["entries"] if e["split"] in splits]
         self._mem = {}
 
@@ -224,6 +226,11 @@ class Flux2LatentCache:
         if k in self._mem:
             return self._mem[k]
         z = np.load(os.path.join(self.lat_dir, f"{k}.npz"), allow_pickle=False)
+        pr_lat = z["pr_lat"]
+        if self.prior_dir:
+            pp = os.path.join(self.prior_dir, f"{k}.npz")
+            if os.path.exists(pp):
+                pr_lat = np.load(pp, allow_pickle=False)["pr_lat"]
         item = {
             "key": k,
             "dataset": e["dataset"],
@@ -231,7 +238,7 @@ class Flux2LatentCache:
             "style_id": int(e["style_id"]),
             "ct_lat": z["ct_lat"],   # float16 (160, 128, 16, 16)
             "t1_lat": z["t1_lat"],
-            "pr_lat": z["pr_lat"],
+            "pr_lat": pr_lat,
         }
         if cache_in_ram:
             self._mem[k] = item
@@ -239,7 +246,7 @@ class Flux2LatentCache:
 
 
 @torch.no_grad()
-def rollout_full_volume_wm(net, t1_lat_vol, pr_lat_vol, style_id, dev, slab_len=16, ctx_len=4, n_steps=14, seed=42, bridge_sigma=0.0):
+def rollout_full_volume_wm(net, t1_lat_vol, pr_lat_vol, style_id, dev, slab_len=16, ctx_len=4, n_steps=14, seed=42, bridge_sigma=0.0, rollout_mode="ar"):
     """Autoregressive 3D sliding-window Diffusion-Forcing rollout across all 160 Z-slices!
     When bridge_sigma > 0, runs 3D Rectified Flow Bridge from x_1 = z_prior + bridge_sigma * eps -> z_gt!
     """
@@ -252,9 +259,42 @@ def rollout_full_volume_wm(net, t1_lat_vol, pr_lat_vol, style_id, dev, slab_len=
     gen = torch.Generator(device=dev).manual_seed(seed)
     noise_global = torch.randn((Z, C, H, W), generator=gen, device=dev, dtype=torch.float32)
 
+    sigmas_sched = torch.linspace(1.0, 0.0, n_steps + 1, device=dev)
+    if rollout_mode == "hann":
+        out_acc = torch.zeros((Z, C, H, W), device=dev, dtype=torch.float32)
+        w_acc = torch.zeros((Z, 1, 1, 1), device=dev, dtype=torch.float32)
+        stride = max(1, slab_len // 2)
+        starts = list(range(0, Z - slab_len + 1, stride))
+        if starts[-1] != Z - slab_len:
+            starts.append(Z - slab_len)
+        w_slab = torch.sin(math.pi * (torch.arange(slab_len, device=dev, dtype=torch.float32) + 0.5) / float(slab_len)).pow(2).clamp_min(1e-3).view(slab_len, 1, 1, 1)
+        for s0 in starts:
+            s1 = s0 + slab_len
+            z_mri = t1_t[s0:s1].unsqueeze(0)
+            z_pr = pr_t[s0:s1].unsqueeze(0)
+            z_pos = (torch.arange(s0, s1, device=dev, dtype=torch.float32) / float(Z - 1)).unsqueeze(0)
+            x = (z_pr + float(bridge_sigma) * noise_global[s0:s1].unsqueeze(0)) if bridge_sigma > 0.0 else noise_global[s0:s1].unsqueeze(0).clone()
+            for k in range(n_steps):
+                s_cur = float(sigmas_sched[k])
+                s_nxt = float(sigmas_sched[k + 1])
+                dt = s_nxt - s_cur
+                sig_cur = torch.full((1, slab_len), s_cur, device=dev, dtype=torch.float32)
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=dev.type == "cuda"):
+                    v1 = net(x, z_mri, z_pr, sig_cur, z_pos, st_t)
+                x_eu = x + dt * v1
+                if k < n_steps - 1:
+                    sig_nxt = torch.full((1, slab_len), s_nxt, device=dev, dtype=torch.float32)
+                    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=dev.type == "cuda"):
+                        v2 = net(x_eu, z_mri, z_pr, sig_nxt, z_pos, st_t)
+                    x = x + 0.5 * dt * (v1 + v2)
+                else:
+                    x = x_eu
+            out_acc[s0:s1] += x[0] * w_slab
+            w_acc[s0:s1] += w_slab
+        return out_acc / w_acc.clamp_min(1e-6)
+
     out_lat = torch.zeros((Z, C, H, W), device=dev, dtype=torch.float32)
     stride = slab_len - ctx_len
-    sigmas_sched = torch.linspace(1.0, 0.0, n_steps + 1, device=dev)
 
     starts = list(range(0, Z - slab_len + 1, stride))
     if starts[-1] != Z - slab_len:
@@ -300,7 +340,7 @@ def rollout_full_volume_wm(net, t1_lat_vol, pr_lat_vol, style_id, dev, slab_len=
 
 
 @torch.no_grad()
-def evaluate_wm_val(net, va_lat_cache, hires_dir, vae, bn_mean, bn_std, judge_net, judge_res, judge_phys, dev, n_steps=14, max_scans=24, bridge_sigma=0.0, cache_ram=True):
+def evaluate_wm_val(net, va_lat_cache, hires_dir, vae, bn_mean, bn_std, judge_net, judge_res, judge_phys, dev, n_steps=14, max_scans=24, bridge_sigma=0.0, cache_ram=True, rollout_mode="ar"):
     net.eval()
     if max_scans < len(va_lat_cache):
         by_ds = defaultdict(list)
@@ -317,7 +357,7 @@ def evaluate_wm_val(net, va_lat_cache, hires_dir, vae, bn_mean, bn_std, judge_ne
     all_m = defaultdict(list)
     for i in idxs:
         it = va_lat_cache.get(i, cache_in_ram=cache_ram)
-        pred_lat = rollout_full_volume_wm(net, it["t1_lat"], it["pr_lat"], it["style_id"], dev, n_steps=n_steps, seed=3000 + i, bridge_sigma=bridge_sigma)
+        pred_lat = rollout_full_volume_wm(net, it["t1_lat"], it["pr_lat"], it["style_id"], dev, n_steps=n_steps, seed=3000 + i, bridge_sigma=bridge_sigma, rollout_mode=rollout_mode)
         rgb = FL2.unpad_from_256(FL2.decode_flux2_batch(vae, pred_lat, bn_mean, bn_std, bs=64))
         hu_z = FL2.flux_rgb_to_hu_v2(rgb)  # pinprick-free v2 decoder!
         hu_pr = hu_z[:, 0].permute(1, 2, 0)[None, None].contiguous()  # (1, 1, 224, 256, 160)
@@ -409,8 +449,8 @@ def train_main(args):
     np.random.seed(args.seed)
     os.makedirs(args.out_dir, exist_ok=True)
 
-    tr_cache = Flux2LatentCache(args.lat_dir, {"train", "train_extra"})
-    va_cache = Flux2LatentCache(args.lat_dir, {"val"})
+    tr_cache = Flux2LatentCache(args.lat_dir, {"train", "train_extra"}, prior_dir=args.prior_dir)
+    va_cache = Flux2LatentCache(args.lat_dir, {"val"}, prior_dir=args.prior_dir)
     print(f"Loaded FLUX.2 Latent Cache: train={len(tr_cache)}, val={len(va_cache)}", flush=True)
 
     ds_cnt = defaultdict(float)
@@ -437,7 +477,7 @@ def train_main(args):
     bn_std = torch.sqrt(vae.bn.running_var.view(1, -1, 1, 1) + vae.config.batch_norm_eps).to(dev, vae.dtype)
     j_net, j_res, j_phys = M4.load_frozen_p101(args.judge_ckpt, dev)
 
-    opt = torch.optim.AdamW(net.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.01)
+    opt = torch.optim.AdamW(net.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=args.weight_decay)
     steps_per_ep = args.steps_per_ep
     total_steps = args.epochs * steps_per_ep
     warmup_steps = min(5 * steps_per_ep, total_steps // 10)
@@ -495,7 +535,7 @@ def train_main(args):
                 if m < 0.25:
                     sig[b, :4] = 0.0
                     loss_mask[b, :4] = 0.0
-                elif m < 0.50:
+                elif m < (0.75 if args.rollout_mode == "hann" else 0.50):
                     sig[b, :] = sig[b, 0]
 
             noise = torch.randn_like(z_ct)
@@ -537,7 +577,7 @@ def train_main(args):
             n_st = 8 if args.bridge_sigma > 0.0 else 14
             va = evaluate_wm_val(
                 ema_net, va_cache, args.hires_dir, vae, bn_mean, bn_std, j_net, j_res, j_phys, dev,
-                n_steps=n_st, max_scans=max_s, bridge_sigma=args.bridge_sigma, cache_ram=(not args.lazy_disk),
+                n_steps=n_st, max_scans=max_s, bridge_sigma=args.bridge_sigma, cache_ram=(not args.lazy_disk), rollout_mode=args.rollout_mode,
             )
             score = (
                 va["judge_mac100"]
@@ -566,6 +606,8 @@ def train_main(args):
                 "heads": args.heads,
                 "slab_len": S,
                 "bridge_sigma": args.bridge_sigma,
+                "rollout_mode": args.rollout_mode,
+                "prior_dir": args.prior_dir,
                 "n_params": n_params,
                 "best_ep": ep,
                 "val": va,
@@ -600,6 +642,9 @@ def main():
     ap.add_argument("--x0-w", type=float, default=0.0)
     ap.add_argument("--zdiff-w", type=float, default=0.0)
     ap.add_argument("--init-ckpt", default="")
+    ap.add_argument("--prior-dir", default="")
+    ap.add_argument("--rollout-mode", default="ar", choices=["ar", "hann"])
+    ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--lazy-disk", action="store_true")
     ap.add_argument("--seed", type=int, default=5701)
     args = ap.parse_args()

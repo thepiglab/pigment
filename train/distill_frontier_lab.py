@@ -59,6 +59,16 @@ import distill_pigment101_to_wasm as D101
 # --------------------------------------------------------------------------------------
 # Lazy-disk Dataset for v12 33-class (prevents host RAM OOM on 5,215 CTs)
 # --------------------------------------------------------------------------------------
+# Empirically verified 101-class HAM101 -> v9 33-class LUT (exact match to prepare_v9_multiclass.py)
+HAM101_TO_V9_CLS33 = np.array([
+    0, 1, 2, 3, 4, 5, 6, 27, 28, 27, 28, 31, 31, 31, 25, 26, 25, 26, 25, 26,
+    25, 26, 25, 26, 25, 26, 25, 26, 25, 26, 32, 32, 32, 32, 32, 29, 30, 23, 24, 21,
+    22, 11, 12, 23, 24, 23, 24, 23, 24, 15, 16, 23, 24, 21, 22, 23, 24, 21, 22, 23,
+    24, 21, 22, 23, 24, 23, 24, 9, 10, 13, 14, 21, 22, 13, 14, 23, 24, 21, 22, 17,
+    18, 21, 22, 21, 22, 7, 8, 17, 18, 15, 16, 15, 16, 21, 22, 23, 24, 23, 24, 19, 20,
+], dtype=np.uint8)
+
+
 class V12LazyPoolDataset(Dataset):
     def __init__(self, pool):
         self.pool = pool
@@ -70,7 +80,11 @@ class V12LazyPoolDataset(Dataset):
         it = self.pool[idx]
         z = np.load(it["path"])
         m = np.array(z["m"], dtype=np.uint8)
-        c = np.array(z["cls33"], dtype=np.uint8)
+        if "pigment101" in z.files:
+            c101 = np.array(z["pigment101"], dtype=np.uint8)
+            c = HAM101_TO_V9_CLS33[np.minimum(c101, 100)]
+        else:
+            c = np.array(z["cls33"], dtype=np.uint8)
         w = np.array(z["walls"], dtype=np.uint8)
         return m, c, w, np.float32(it["quality"]), bool(it["is_synth"])
 
@@ -107,12 +121,20 @@ def load_v12_nki_and_pseudo_lazy(synth_npz_dir, pseudo_npz_dir, seen_ids, pseudo
                 })
     pseudo_items = []
     if pseudo_npz_dir and os.path.isdir(pseudo_npz_dir):
+        mb_fallback_dir = "data/v10_cache/mbhseg25_pseudo"
         for fn in sorted(os.listdir(pseudo_npz_dir)):
             if fn.endswith(".npz"):
+                fp = os.path.join(pseudo_npz_dir, fn)
+                if fn.startswith("mbhseg__"):
+                    fb = os.path.join(mb_fallback_dir, fn)
+                    if os.path.isfile(fb):
+                        fp = fb
+                    else:
+                        continue
                 pseudo_items.append({
                     "scan_id": fn[:-4],
                     "dataset": "mbhseg25_pseudo",
-                    "path": os.path.join(pseudo_npz_dir, fn),
+                    "path": fp,
                     "quality": float(pseudo_weight),
                     "is_synth": False,
                 })
@@ -264,14 +286,14 @@ def apply_3d_cutmix(m_in, c_aug, w_aug, rng):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-cls", type=int, choices=(33, 101), required=True)
-    ap.add_argument("--manifest", default="")
-    ap.add_argument("--real-npz-dir", default="")
-    ap.add_argument("--synth-npz-dir", default="")
+    ap.add_argument("--manifest", default="data/v9_splits/manifest.json")
+    ap.add_argument("--real-npz-dir", default="data/v9_cache/real_paired")
+    ap.add_argument("--synth-npz-dir", default="data/v12_cache/synth_ct_v3")
     ap.add_argument("--pseudo-npz-dir", default="")
-    ap.add_argument("--lbl-real-dir", default="")
-    ap.add_argument("--lbl-mri-dir", default="")
-    ap.add_argument("--lbl-nki-dir", default="")
-    ap.add_argument("--pseudo-raw-m-dir", default="")
+    ap.add_argument("--lbl-real-dir", default="data/pigment101_cache/real_paired")
+    ap.add_argument("--lbl-mri-dir", default="data/pigment101_cache/mri_only")
+    ap.add_argument("--lbl-nki-dir", default="data/pigment101_cache/nki_mri_only")
+    ap.add_argument("--pseudo-raw-m-dir", default="data/v10_cache/mbhseg25_raw_m")
     ap.add_argument("--datasets", default="isles24,sunyatsen,synthrad2023")
     ap.add_argument("--teacher", required=True, help="Path to ONE single standalone FrontierUNet3D checkpoint")
     ap.add_argument("--arch", choices=("v8_hybrid_attn", "v8_hyb", "frontier_cpu_14m"), default="v8_hybrid_attn")
@@ -308,7 +330,7 @@ def main():
     n_cls = int(a.n_cls)
     is_101 = (n_cls == 101)
     if not a.pseudo_npz_dir:
-        a.pseudo_npz_dir = "" if is_101 else "/mbhseg25_pseudo"
+        a.pseudo_npz_dir = "data/pigment101_cache/mbhseg25_pseudo" if is_101 else "data/v10_cache/mbhseg25_pseudo"
 
     ds_list = tuple(d.strip() for d in a.datasets.split(",") if d.strip())
     tr_entries = LG.load_split(a.manifest, datasets=ds_list, splits=("train",), caller="distill_frontier_lab")
@@ -646,14 +668,14 @@ def main():
                             "model_name": "PIGMENT-101-CPU-14M",
                             "family": "resenc_ms", "width": 0.5, "res": W9.MASTER,
                             "in_ch": 5, "physics_ch": True, "n_cls": n_cls, "mup": True, "qk_norm": False,
-                            "n_params": n_student_params, "val_sv": val_m, "ep": ep, "distilled_from": os.path.splitext(os.path.basename(a.teacher))[0],
+                            "n_params": n_student_params, "val_sv": val_m, "ep": ep, "distilled_from": a.teacher,
                         }, p_out)
                         sz_b = os.path.getsize(p_out)
                     else:
                         torch.save({
                             "state": ema.core.state_dict(), "ops": ops, "taps": taps,
                             "n_cls": n_cls, "gm_ch": True, "in_ch": 3,
-                            "val_sv": val_m, "ep": ep, "distilled_from": os.path.splitext(os.path.basename(a.teacher))[0],
+                            "val_sv": val_m, "ep": ep, "distilled_from": a.teacher,
                         }, os.path.join(a.out_dir, "pigment101_wasm_best.pt"))
                         sz_b = W9.export_m1u3_v4_ncls(ema.core, os.path.join(a.out_dir, "pigment101_wasm_f16.bin"), in_ch=3, gm_ch=True, n_cls=n_cls)
                     with open(os.path.join(a.out_dir, "val_metrics.json"), "w") as f:
@@ -662,26 +684,41 @@ def main():
                             "bin_bytes": sz_b, "teacher": a.teacher, "config": vars(a), "val_sv": val_m,
                         }, f, indent=2)
             else:
-                val_m = W9.evaluate_val(ema, va_real, dev, flip_idx_gpu)
+                val_m = (
+                    F10.evaluate_v10_val(ema, va_real, W9.MASTER, dev, flip_idx_gpu, use_tta=False, physics_ch=True)
+                    if is_frontier_cpu
+                    else W9.evaluate_val(ema, va_real, dev, flip_idx_gpu)
+                )
                 score = val_m["m1_cohort_balanced"]
                 co_str = " ".join(f"{k}={v:.4f}" for k, v in val_m["by_cohort"].items() if "_" not in k)
                 print(
                     f"ep {ep:3d}/{a.epochs} {time.time()-t0:5.0f}s loss={tot_loss/max(n_steps,1):.4f} "
                     f"(m={n_mix}/c={n_cut}/o={n_ood}) | "
                     f"VAL M1={val_m['m1_full']:.4f} (bal={score:.4f} p10={val_m['m1_p10']:.4f}) "
-                    f"BA4={val_m.get('ba4_post',0):.4f} S1={val_m.get('s1_post',0):.4f} "
+                    f"BA4={val_m.get('ba4_post',0):.4f} S1={val_m.get('s1',0):.4f} "
                     f"Broca={val_m.get('broca',0):.4f} Wern={val_m.get('wernicke',0):.4f} "
-                    f"Vent={val_m.get('ventricles',0):.4f} Mac32={val_m.get('macro32',0):.4f} | {co_str}",
+                    f"Vent={val_m.get('latvent',0):.4f} Mac32={val_m.get('macro32',0):.4f} | {co_str}",
                     flush=True,
                 )
                 if score > best_score:
                     best_score = score
-                    torch.save({
-                        "state": ema.core.state_dict(), "ops": ops, "taps": taps,
-                        "n_cls": n_cls, "gm_ch": True, "in_ch": 3,
-                        "val": val_m, "ep": ep, "distilled_from": os.path.splitext(os.path.basename(a.teacher))[0],
-                    }, os.path.join(a.out_dir, "m1_v12_best.pt"))
-                    sz_b = W9.export_m1u3_v4_ncls(ema.core, os.path.join(a.out_dir, "m1_v12_f16.bin"), in_ch=3, gm_ch=True, n_cls=n_cls)
+                    if is_frontier_cpu:
+                        p_out = os.path.join(a.out_dir, "pigment33_cpu14m_f16.pt")
+                        torch.save({
+                            "state": {k: (v.to(torch.float16) if torch.is_floating_point(v) else v) for k, v in ema.state_dict().items()},
+                            "model_name": "PIGMENT-33-CPU-14M",
+                            "family": "resenc_ms", "width": 0.5, "res": W9.MASTER,
+                            "in_ch": 5, "physics_ch": True, "n_cls": n_cls, "mup": True, "qk_norm": False,
+                            "n_params": n_student_params, "val": val_m, "ep": ep, "distilled_from": a.teacher,
+                        }, p_out)
+                        sz_b = os.path.getsize(p_out)
+                    else:
+                        torch.save({
+                            "state": ema.core.state_dict(), "ops": ops, "taps": taps,
+                            "n_cls": n_cls, "gm_ch": True, "in_ch": 3,
+                            "val": val_m, "ep": ep, "distilled_from": a.teacher,
+                        }, os.path.join(a.out_dir, "m1_v12_best.pt"))
+                        sz_b = W9.export_m1u3_v4_ncls(ema.core, os.path.join(a.out_dir, "m1_v12_f16.bin"), in_ch=3, gm_ch=True, n_cls=n_cls)
                     with open(os.path.join(a.out_dir, "val_metrics.json"), "w") as f:
                         json.dump({
                             "best_ep": ep, "best_val_bal": best_score, "macro32": val_m.get("macro32", 0.0),

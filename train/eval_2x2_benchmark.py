@@ -23,7 +23,7 @@ import torch
 import torch.nn.functional as F
 from scipy import stats
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.abspath("tools/m1"))
 import prepare_ham101_dataset as P101
 import train_v9_wholebrain as W9
 import train_v10_frontier as F10
@@ -34,8 +34,22 @@ CLASS_NAMES = P101.CLASS_NAMES_HAM101
 FLIP_IDX = torch.tensor(P101.FLIP_HAM101, dtype=torch.long)
 
 
+class _WasmWrapper(torch.nn.Module):
+    def __init__(self, core):
+        super().__init__()
+        self.core = core
+    def forward(self, x, return_extra=False):
+        return self.core(x)
+
+
 def load_ckpt_model(ckpt_path, dev):
     ck = torch.load(ckpt_path, map_location=dev, weights_only=False)
+    if "ops" in ck and "family" not in ck:
+        m = W9.M1NetV9(ck["ops"], taps=None, n_cls=N_CLS, use_ds=False, use_walls=False).to(dev)
+        m.core.load_state_dict(ck["state"])
+        net = _WasmWrapper(m.core).to(dev).eval()
+        n_params = sum(p.numel() for p in net.parameters())
+        return net, tuple(W9.MASTER), False, n_params, ck
     physics_ch = bool(ck.get("physics_ch", True))
     in_ch = int(ck.get("in_ch", 5 if physics_ch else 3))
     out_shape = tuple(ck["res"])

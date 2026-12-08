@@ -206,3 +206,13 @@ python3 export_onnx.py --ckpt pigment101_cpu14m_f16.pt --out onnx/pigment101_cpu
 # 5. Aggregate Rust mma-m1-dist --routes outputs into population CSV, summary JSON & figures
 python3 build_mma_m1_population_atlas.py --input-dir ./routes --splits ./splits.json --out-dir ./atlas
 ```
+
+## Overnight Refinements & v2 Edge Distillation (`PIGMENT-101 v2` Edge, `v5-PhotoClean`, `v5-WM-Refine`)
+
+- **`PIGMENT-101 v2` `9.5M` Browser WASM (`19.0 MB` FP16 `.bin` / `36.4 MB` ONNX, `99.9999%` ORT parity):** Re-distilled from `v2 1.11B` + `synth_ct_v5` + `5,746` real clinical CT/CTA volumes → **`+1.15%`** on unseen `SynthRAD2025` locked test (`0.6606 → 0.6721`, 95% CI `[+0.74%, +1.62%]`, Wilcoxon $p=0.0039$, **`9/9` wins**), higher `M1` on both `v1` (`0.8485`) and `SynthRAD2025` (`0.7972`).
+- **`PIGMENT-101 v2` `14M` CPU ONNX (`75.0 MB` ONNX, `99.987%` ORT parity):** **`+1.45%`** on unseen `SynthRAD2025` locked test (`0.6772 → 0.6917`, **`9/9` wins**; within `0.66%` of the `57M` `160³` GPU model on CPU-only).
+- **Controlled `57M` `v3` Ablation (`synth_ct_v4` vs. `synth_ct_v5`):** Statistical tie on locked test (`n=142`: `0.7656` vs. `0.7658`, $p=0.97$; unseen `SynthRAD2025` `n=9`: `0.6992` vs. `0.6983`, $p=0.73$), confirming `v2 1.11B` is already saturated on real CT + `v4` synthetic CT diversity.
+- **`MRI2CT v5-PhotoClean` (`28.6M`, `0.67 mm`):** New overall quantitative record on the 91-scan locked test (**`Head 72.0 HU`**, **`Brain 7.58 HU`**, `PSNR 25.91 dB`, `SSIM 0.8415`, **`Judge 0.8046 / M1 0.8933`**), eliminating tumor speckle artifacts.
+- **`MRI2CT v5-WM-Refine` (`240M` `FLUX.2` 3D World Model, Hann Zero-Drift on `v5-Sharp` Priors):** Slashes Head MAE by **`-3.5 HU`** (`K=1`: `86.0 HU`) / **`-6.7 HU`** (`K=2`: `82.8 HU`) and boosts **`Judge M1` by `+3.11%` (`0.8209 → 0.8520`)** while preserving authentic 3D clinical CT micro-texture and zero coronal/sagittal slice flicker.
+
+![v5-PhotoClean and v5-WM-Refine 91-Scan Locked-Test Visual Audit](docs/wm_and_photoclean_audit.png)
