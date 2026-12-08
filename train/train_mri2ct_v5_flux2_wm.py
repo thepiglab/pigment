@@ -514,6 +514,18 @@ def train_main(args):
 
             per_sl = (v_pred - v_tgt).pow(2).mean(dim=(2, 3, 4))
             loss = (per_sl * loss_mask).sum() / loss_mask.sum().clamp_min(1.0)
+            if args.x0_w > 0.0 or args.zdiff_w > 0.0:
+                z0_pred = z_noisy - s_v * v_pred
+                if args.x0_w > 0.0:
+                    x0_err = torch.sqrt((z0_pred - z_ct).pow(2) + 1e-4).mean(dim=(2, 3, 4))
+                    w_t = (1.15 - sig).clamp(0.15, 1.15) * loss_mask
+                    loss = loss + float(args.x0_w) * ((x0_err * w_t).sum() / w_t.sum().clamp_min(1.0))
+                if args.zdiff_w > 0.0:
+                    dz_p = z0_pred[:, 1:] - z0_pred[:, :-1]
+                    dz_t = z_ct[:, 1:] - z_ct[:, :-1]
+                    m_dz = loss_mask[:, 1:] * loss_mask[:, :-1]
+                    dz_err = (dz_p - dz_t).pow(2).mean(dim=(2, 3, 4))
+                    loss = loss + float(args.zdiff_w) * ((dz_err * m_dz).sum() / m_dz.sum().clamp_min(1.0))
             loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
             opt.step()
@@ -585,6 +597,8 @@ def main():
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--eval-every", type=int, default=40)
     ap.add_argument("--bridge-sigma", type=float, default=0.0)
+    ap.add_argument("--x0-w", type=float, default=0.0)
+    ap.add_argument("--zdiff-w", type=float, default=0.0)
     ap.add_argument("--init-ckpt", default="")
     ap.add_argument("--lazy-disk", action="store_true")
     ap.add_argument("--seed", type=int, default=5701)
