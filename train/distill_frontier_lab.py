@@ -437,7 +437,7 @@ def main():
     T = float(a.temp)
 
     if (not is_101) and a.init_ckpt:
-        val0 = W9.evaluate_val(ema, va_real, dev, flip_idx_gpu)
+        val0 = F10.evaluate_v10_val(ema, va_real, W9.MASTER, dev, flip_idx_gpu, use_tta=False, physics_ch=True) if is_frontier_cpu else W9.evaluate_val(ema, va_real, dev, flip_idx_gpu)
         best_score = val0["m1_cohort_balanced"]
         co0 = " ".join(f"{k}={v:.4f}" for k, v in val0["by_cohort"].items() if "_" not in k)
         print(f"ep   0/{a.epochs}     0s (init) | VAL M1={val0['m1_full']:.4f} (bal={best_score:.4f} p10={val0['m1_p10']:.4f}) BA4={val0.get('ba4_post',0):.4f} Mac32={val0.get('macro32',0):.4f} | {co0}", flush=True)

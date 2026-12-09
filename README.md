@@ -175,8 +175,12 @@ Measured steady-state at `160×192×128` input resolution with [pigment_cuda_run
 | `train/eval_mri2ct_v5_locked_test.py` | Sub-millimeter locked-test evaluator, 3D radial FFT PSD & publication figure generator for `MRI2CT v4 / v5 / FLUX.2` |
 | `slurm/` | Anonymized, cluster-agnostic HPC SLURM job templates (`*.sbatch.template`) for all training & batch inference stages |
 | `train/train_pigment101_frontier.py` | `PIGMENT-101` full-res 3D U-Net trainer (`resenc_ms`, `muP`, `NorMuon`, Hierarchical Marginal Dice) |
-| `train/train_v10_frontier.py` | `PIGMENT-33` full-res 3D U-Net trainer |
+| `train/train_pigment33_v2.py` | `PIGMENT-33 v2` full-res 3D U-Net trainer (`55M`, `123.5M` Flagship, `220M`; 4-cohort + `synth_ct_v5` + exact `101→33` LUT) |
+| `train/eval_p33_2x2.py` | Zero-leakage `2×2` locked-test evaluator for the `PIGMENT-33` `v1` vs. `v2` suite |
+| `train/train_v10_frontier.py` | Legacy `PIGMENT-33 v1` full-res 3D U-Net trainer |
 | `train/distill_frontier_lab.py` | Controlled U-Net distillation engine (Beyer Consistent, Logit-Std, CWD, DKD, Multi-Scale DS, `--freeze-ood-bn`) |
+| `train/build_v3_atlas_and_stratified_figs.py` | Dual-model `v3` global 12-cohort population atlas aggregator + pathology & lifespan age/sex figure builder |
+| `train/repack_streamable_atlas_v3.py` | HTTP `206` byte-range streamable dual-model `.tar` repacker (`seg101` + `seg33` + MMA trees/routes) |
 | `train/optimizers_v10.py` | `Muon3D`, `NorMuon3D`, `SOAP3D`, and exact `muP` parameter groups |
 | `train/leakage_guard.py` | Deterministic patient-level split governance (`train` / `val` / `locked_test`) |
 | `docs/RUNTIME_PROFILES.md` | Full single-GPU CUDA & Rust CPU profiling tables |
@@ -215,7 +219,8 @@ python3 build_mma_m1_population_atlas.py --input-dir ./routes --splits ./splits.
 - **`MRI2CT v5-PhotoClean` (`28.6M`, `0.67 mm`):** New overall quantitative record on the 91-scan locked test (**`Head 72.0 HU`**, **`Brain 7.58 HU`**, `PSNR 25.91 dB`, `SSIM 0.8415`, **`Judge 0.8046 / M1 0.8933`**), eliminating tumor speckle artifacts.
 - **`MRI2CT v5-WM-Refine` (`240M` `FLUX.2` 3D World Model, Hann Zero-Drift on `v5-Sharp` Priors):** Slashes Head MAE by **`-3.5 HU`** (`K=1`: `86.0 HU`) / **`-6.7 HU`** (`K=2`: `82.8 HU`) and boosts **`Judge M1` by `+3.11%` (`0.8209 → 0.8520`)** while preserving authentic 3D clinical CT micro-texture and zero coronal/sagittal slice flicker.
 
-- **`PIGMENT-33 v2` Edge Tiers (`9.5M` Browser WASM & `14M` CPU ONNX):** `v2` `9.5M` WASM strictly beats `v1` on every split (`v1` locked test `0.8543 → 0.8564`, `SynthRAD2025` `0.7881 → 0.7940`, `Mac32 +1.56%`, `99.998%` ONNX parity); new `v2` `14M` CPU ONNX hits **`0.8653`** on `v1` locked test, **`0.8337`** on `ISLES-24`, **`0.8148`** tail `p10`, and **`0.7982` / `Mac32 0.7262`** on unseen `SynthRAD2025` — beating the `220M` `v1` GPU teacher at `16×` fewer parameters (`99.993%` ONNX parity).
+- **`PIGMENT-33 v2` Complete Suite (`55M`, `123.5M` Flagship, `220M`, `14M` CPU ONNX, `9.5M` Browser WASM):** Every `v2` tier strictly beats its `v1` baseline across both legacy (`n=142`) and unseen `SynthRAD2025` Head & Neck RT (`n=9`) locked tests: **`v2 123.5M` Flagship** leads all splits (`0.8696` `v1` locked / `0.8018` `Mac32` / **`0.7993`** `SynthRAD2025`), followed by `v2 220M` (`0.8688` / `0.7967`) and `v2 55M` (`0.8687` / `0.7989`). Re-distilled **`v2 14M` CPU ONNX** (from `v2 123.5M` + `synth_ct_v5`, `99.991%` ORT parity) hits `0.8652` `v1` / `0.7984` `SynthRAD2025` (beating `v1 220M` at `16×` fewer parameters), and **`v2 9.5M` Browser WASM** (`19.0 MB`, `99.998%` ORT parity) hits `0.8564` `v1` / `0.7940` `SynthRAD2025`.
+- **Dual-Model `v3` Population Atlas (`mkieffer/pigment-mma-m1-atlas`):** Re-segmented across all 12 global cohorts (`11,736` deduplicated CT/CTA scans, `23,164` hemispheres, `113,795` ranked targets, `1,740` high-res CTAs) with BOTH **`PIGMENT-101 v2 1.11B`** (`seg101`, updated MMA trees/routes & 8 publication figures) AND **`PIGMENT-33 v2 123.5M`** (`seg33`), live-verified for HTTP `206` single-scan byte-range streaming.
 - **`MRI2CT v5-WM-Refine-v2` (`240M` `FLUX.2` 3D World Model, $\sigma=0.12$ Hann Zero-Drift):** New `FLUX.2` 3D champion on all 91 locked-test scans — **`Head 84.2 HU`** (`K=2`: **`81.3 HU`**, `-8.2 HU` vs. original), **`Brain 8.65 / 8.56 HU`**, **`PSNR 24.69 / 24.98 dB`**, **`SSIM 0.8242 / 0.8267`**, **`HF-FFT 0.3521`**, **`Judge Mac100 = 0.7517` (`+2.03%`) / `M1 = 0.8655` (`+4.46%`)**.
 
 ![v5-PhotoClean and v5-WM-Refine 91-Scan Locked-Test Visual Audit](docs/wm_and_photoclean_audit.png)

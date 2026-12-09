@@ -30,7 +30,7 @@ def eval_one(name, ckpt_path, splits, dev, flip_gpu):
             family=ck["family"], in_ch=in_ch, n_cls=33, width_mult=float(ck["width"]),
             use_mup=bool(ck.get("mup", True)), drop=0.0, qk_norm=bool(ck.get("qk_norm", False)),
         ).to(dev)
-        net.load_state_dict(ck["state"])
+        net.load_state_dict(ck["state"], strict=False)
         net.eval()
         n_par = round(sum(p.numel() for p in net.parameters()) / 1e6, 2)
 

@@ -26,7 +26,9 @@ flowchart TB
         V1["PIGMENT-101 v1 (57M / 229M / 500M / 1.11B)<br/>PIGMENT-33 (55M / 123.5M / 220M)<br/>v1 Edge: 14M CPU · 9.5M WASM"]
         V2["PIGMENT-101 v2 (57M / 229M / 1.11B)<br/>+ 5,746 real pseudo-CTs + SynthRAD2025"]
         V2E["PIGMENT-101 v2 Edge (Re-Distilled)<br/>v2 14M CPU ONNX · v2 9.5M Browser WASM"]
+        P33V2["PIGMENT-33 v2 Complete Suite<br/>55M · 123.5M Flagship · 220M · 14M CPU · 9.5M WASM"]
         V3A["PIGMENT-101 v3 Ablation (57M)<br/>Controlled v4 vs v5 synth-CT test"]
+        AT3["Population Atlas v3 (11,736 scans · 12 cohorts)<br/>PIGMENT-101 v2 1.11B (seg101) + PIGMENT-33 v2 123.5M (seg33)"]
     end
 
     M3 --> P3 --> V1
@@ -36,7 +38,10 @@ flowchart TB
     M5 --> P5
     V2 -. "1.11B Teacher KD" .-> V2E
     P5 --> V2E
+    P5 --> P33V2
     P5 --> V3A
+    V2 --> AT3
+    P33V2 --> AT3
 ```
 
 ---
@@ -50,8 +55,10 @@ flowchart TB
 | **`PIGMENT-101 v1` Edge** (`14M` CPU `0.7583`, `9.5M` WASM `0.7234`) | **`synth_ct_v3`** (`MRI2CT v3`) | `v1` 3 cohorts | `MBH-Seg` only | `v1 1.11B` (`14M`) / `v1 229M` (`9.5M`) | Released (being superseded by `v2` Edge) |
 | **`PIGMENT-101 v2`** (`57M`, `229M`, `1.11B`) | **`synth_ct_v4`** (`MRI2CT v4-Synth`, `3,768` scans) | `v2` 4 cohorts (`+SynthRAD2025` H&N) | `v2_real_pseudo` (`5,746` scans: `MBH-Seg`, `RSNA-ICA/ICH`, `CQ500`) | Warm-started from `v1` | **Active Flagship (`mkieffer/pigment-101`)** |
 | **`PIGMENT-101 v2` Edge** (`v2` `14M` CPU, `v2` `9.5M` WASM) | **`synth_ct_v5`** (`v5-Sharp` + `v5-PhotoSharp`, `3,768` scans) | `v2` 4 cohorts | `v2_real_pseudo` (`5,746` scans) | **`PIGMENT-101 v2 1.11B`** | **Released (`mkieffer/pigment-101`): `+1.15%` WASM / `+1.45%` CPU on unseen `SynthRAD2025` (`9/9` wins)** |
-| **`PIGMENT-33 v2` Edge** (`v2` `9.5M` WASM & `14M` CPU) | **`synth_ct_v5`** (`v5-Sharp` + `v5-PhotoSharp`, `3,768` scans) | `v2` 4 cohorts | `v2_real_pseudo` (`5,745` scans, exact `101→33` LUT) | **`PIGMENT-33 220M`** | **Released (`mkieffer/pigment-33`): `9.5M` WASM (`0.8564` / `0.7940`) & `14M` CPU (`0.8653` / `0.7982` — beats `220M` teacher on `ISLES-24` & `SynthRAD2025`!)** |
+| **`PIGMENT-33 v2` GPU Suite** (`55M`, **`123.5M` Flagship**, `220M`) | **`synth_ct_v5`** (`v5-Sharp` + `v5-PhotoSharp`, `3,768` scans) | `v2` 4 cohorts | `v2_real_pseudo` (`5,745` scans, exact `101→33` LUT) | Warm-started from `v1` | **Active Flagship (`mkieffer/pigment-33`): `123.5M` leads all splits (`0.8696` `v1` locked / `0.7993` `SynthRAD2025` / `0.8018` `Mac32`)** |
+| **`PIGMENT-33 v2` Edge** (`9.5M` WASM & `14M` CPU ONNX) | **`synth_ct_v5`** (`v5-Sharp` + `v5-PhotoSharp`, `3,768` scans) | `v2` 4 cohorts | `v2_real_pseudo` (`5,745` scans, exact `101→33` LUT) | **`PIGMENT-33 v2 123.5M`** (`14M`) / `220M` (`9.5M`) | **Released (`mkieffer/pigment-33`): `9.5M` WASM (`0.8564` / `0.7940`) & `14M` CPU (`0.8652` / `0.7984`, `99.991%` ORT parity)** |
 | **`PIGMENT-101 v3` Ablation** (`57M`) | **`synth_ct_v5`** (`v5-Sharp` + `v5-PhotoSharp`) | `v2` 4 cohorts | `v2_real_pseudo` (`5,746` scans) | Warm-started from `v2 57M` | **Completed: Statistical tie vs `v2 57M` (`-0.01%` `n=142` $p=0.97$; `+0.09%` `n=9` $p=0.73$)** |
+| **Population Atlas `v3`** (`11,736` CT/CTA scans, `23,164` hemispheres) | — (inference only) | 12 global cohorts | — | **`PIGMENT-101 v2 1.11B`** (`seg101`) + **`PIGMENT-33 v2 123.5M`** (`seg33`) | **Published (`mkieffer/pigment-mma-m1-atlas`, HTTP `206` streamable)** |
 
 ---
 
