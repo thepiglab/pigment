@@ -1,0 +1,31 @@
+#!/bin/bash
+#SBATCH --job-name=pigment33-v2-train
+#SBATCH --account=<ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --qos=<QOS>
+#SBATCH --gres=gpu:<NUM_GPUS>
+#SBATCH --cpus-per-task=<CPUS_PER_TASK>
+#SBATCH --mem=<MEM>
+#SBATCH --time=<TIME>
+#SBATCH --output=logs/pigment33_v2_%j.out
+#SBATCH --error=logs/pigment33_v2_%j.err
+
+set -euo pipefail
+cd <WORK_DIR>
+mkdir -p logs <OUT_DIR>
+
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+
+"${PYTHON_BIN}" -u train/train_pigment33_v2.py \
+  --manifest <DATA_DIR>/v2_splits/manifest_v2.json \
+  --datasets isles24,sunyatsen,synthrad2023,synthrad2025 \
+  --real-npz-dir <DATA_DIR>/v2_cache/real_paired \
+  --synth-npz-dir <DATA_DIR>/v2_cache/synth_ct_v5 \
+  --pseudo-npz-dir <DATA_DIR>/v2_cache/v2_real_pseudo \
+  --family resenc_ms --width 1.5 --res 160,192,128 \
+  --physics-ch --spectral-aug \
+  --opt normuon --lr 0.0025 --wd 0.01 --drop 0.05 \
+  --batch 2 --grad-accum 2 \
+  --synth-frac 0.30 --pseudo-frac 0.35 --pseudo-weight 0.85 \
+  --epochs 60 --warmup-epochs 4 --eval-every 10 \
+  --out-dir <OUT_DIR>/pigment33_v2_123M

@@ -1,0 +1,21 @@
+#!/bin/bash
+#SBATCH --job-name=pigment-atlas-repack
+#SBATCH --account=<ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --qos=<QOS>
+#SBATCH --cpus-per-task=<CPUS_PER_TASK>
+#SBATCH --mem=<MEM>
+#SBATCH --time=<TIME>
+#SBATCH --output=logs/atlas_repack_%j.out
+#SBATCH --error=logs/atlas_repack_%j.err
+
+set -euo pipefail
+cd <WORK_DIR>
+mkdir -p logs
+
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+
+"${PYTHON_BIN}" -u train/build_v3_atlas_and_stratified_figs.py
+"${PYTHON_BIN}" -u train/repack_streamable_atlas_v3.py \
+  --stage-only \
+  --seg33-model-label "PIGMENT-33 v2 123.5M"

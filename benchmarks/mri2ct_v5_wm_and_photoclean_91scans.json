@@ -1,0 +1,925 @@
+{
+  "n_locked_test": 91,
+  "models": {
+    "v5_photo_clean_best": {
+      "params_m": 28.58,
+      "best_ep": 40,
+      "sec_per_scan": 0.69,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 72.7353,
+            "brain_hu_mae": 7.8071,
+            "bone_hu_mae": 233.3206,
+            "skull_edge_mae": 252.2216,
+            "psnr": 25.7567,
+            "ssim": 0.842,
+            "hf_fft_err": 0.4235,
+            "grad_ratio": 0.2702,
+            "judge_mac100": 0.8133,
+            "judge_m1": 0.8995
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 82.3874,
+              "brain_hu_mae": 10.1783,
+              "bone_hu_mae": 270.1246,
+              "skull_edge_mae": 287.8699,
+              "psnr": 24.6529,
+              "ssim": 0.8243,
+              "hf_fft_err": 0.6471,
+              "grad_ratio": 0.1858,
+              "judge_mac100": 0.8144,
+              "judge_m1": 0.8995
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.1088,
+              "brain_hu_mae": 4.4597,
+              "bone_hu_mae": 181.362,
+              "skull_edge_mae": 201.8945,
+              "psnr": 27.315,
+              "ssim": 0.867,
+              "hf_fft_err": 0.1078,
+              "grad_ratio": 0.3894,
+              "judge_mac100": 0.8118,
+              "judge_m1": 0.8996
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 65.1285,
+            "brain_hu_mae": 5.4997,
+            "bone_hu_mae": 183.0587,
+            "skull_edge_mae": 201.5407,
+            "psnr": 27.3377,
+            "ssim": 0.8372,
+            "hf_fft_err": 0.059,
+            "grad_ratio": 0.4781,
+            "judge_mac100": 0.7248,
+            "judge_m1": 0.8368
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 65.1285,
+              "brain_hu_mae": 5.4997,
+              "bone_hu_mae": 183.0587,
+              "skull_edge_mae": 201.5407,
+              "psnr": 27.3377,
+              "ssim": 0.8372,
+              "hf_fft_err": 0.059,
+              "grad_ratio": 0.4781,
+              "judge_mac100": 0.7248,
+              "judge_m1": 0.8368
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 71.983,
+            "brain_hu_mae": 7.5789,
+            "bone_hu_mae": 228.3496,
+            "skull_edge_mae": 247.2092,
+            "psnr": 25.9131,
+            "ssim": 0.8415,
+            "hf_fft_err": 0.3874,
+            "grad_ratio": 0.2907,
+            "judge_mac100": 0.8046,
+            "judge_m1": 0.8933
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 82.3874,
+              "brain_hu_mae": 10.1783,
+              "bone_hu_mae": 270.1246,
+              "skull_edge_mae": 287.8699,
+              "psnr": 24.6529,
+              "ssim": 0.8243,
+              "hf_fft_err": 0.6471,
+              "grad_ratio": 0.1858,
+              "judge_mac100": 0.8144,
+              "judge_m1": 0.8995
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.1088,
+              "brain_hu_mae": 4.4597,
+              "bone_hu_mae": 181.362,
+              "skull_edge_mae": 201.8945,
+              "psnr": 27.315,
+              "ssim": 0.867,
+              "hf_fft_err": 0.1078,
+              "grad_ratio": 0.3894,
+              "judge_mac100": 0.8118,
+              "judge_m1": 0.8996
+            },
+            "synthrad2025": {
+              "head_hu_mae": 65.1285,
+              "brain_hu_mae": 5.4997,
+              "bone_hu_mae": 183.0587,
+              "skull_edge_mae": 201.5407,
+              "psnr": 27.3377,
+              "ssim": 0.8372,
+              "hf_fft_err": 0.059,
+              "grad_ratio": 0.4781,
+              "judge_mac100": 0.7248,
+              "judge_m1": 0.8368
+            }
+          }
+        }
+      }
+    },
+    "v5_photo_clean_last": {
+      "params_m": 28.58,
+      "best_ep": 80,
+      "sec_per_scan": 0.67,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 73.0767,
+            "brain_hu_mae": 7.8731,
+            "bone_hu_mae": 236.5701,
+            "skull_edge_mae": 254.3449,
+            "psnr": 25.7087,
+            "ssim": 0.8404,
+            "hf_fft_err": 0.4098,
+            "grad_ratio": 0.3065,
+            "judge_mac100": 0.8102,
+            "judge_m1": 0.8996
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 82.5781,
+              "brain_hu_mae": 10.2845,
+              "bone_hu_mae": 273.3329,
+              "skull_edge_mae": 288.724,
+              "psnr": 24.6376,
+              "ssim": 0.8227,
+              "hf_fft_err": 0.6238,
+              "grad_ratio": 0.2228,
+              "judge_mac100": 0.8092,
+              "judge_m1": 0.8992
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.663,
+              "brain_hu_mae": 4.4689,
+              "bone_hu_mae": 184.6695,
+              "skull_edge_mae": 205.8098,
+              "psnr": 27.2208,
+              "ssim": 0.8655,
+              "hf_fft_err": 0.1077,
+              "grad_ratio": 0.4247,
+              "judge_mac100": 0.8117,
+              "judge_m1": 0.9001
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 65.5073,
+            "brain_hu_mae": 5.516,
+            "bone_hu_mae": 185.7625,
+            "skull_edge_mae": 203.2536,
+            "psnr": 27.2729,
+            "ssim": 0.8373,
+            "hf_fft_err": 0.0584,
+            "grad_ratio": 0.5373,
+            "judge_mac100": 0.7288,
+            "judge_m1": 0.8383
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 65.5073,
+              "brain_hu_mae": 5.516,
+              "bone_hu_mae": 185.7625,
+              "skull_edge_mae": 203.2536,
+              "psnr": 27.2729,
+              "ssim": 0.8373,
+              "hf_fft_err": 0.0584,
+              "grad_ratio": 0.5373,
+              "judge_mac100": 0.7288,
+              "judge_m1": 0.8383
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 72.3281,
+            "brain_hu_mae": 7.64,
+            "bone_hu_mae": 231.5451,
+            "skull_edge_mae": 249.292,
+            "psnr": 25.8634,
+            "ssim": 0.8401,
+            "hf_fft_err": 0.375,
+            "grad_ratio": 0.3293,
+            "judge_mac100": 0.8022,
+            "judge_m1": 0.8935
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 82.5781,
+              "brain_hu_mae": 10.2845,
+              "bone_hu_mae": 273.3329,
+              "skull_edge_mae": 288.724,
+              "psnr": 24.6376,
+              "ssim": 0.8227,
+              "hf_fft_err": 0.6238,
+              "grad_ratio": 0.2228,
+              "judge_mac100": 0.8092,
+              "judge_m1": 0.8992
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.663,
+              "brain_hu_mae": 4.4689,
+              "bone_hu_mae": 184.6695,
+              "skull_edge_mae": 205.8098,
+              "psnr": 27.2208,
+              "ssim": 0.8655,
+              "hf_fft_err": 0.1077,
+              "grad_ratio": 0.4247,
+              "judge_mac100": 0.8117,
+              "judge_m1": 0.9001
+            },
+            "synthrad2025": {
+              "head_hu_mae": 65.5073,
+              "brain_hu_mae": 5.516,
+              "bone_hu_mae": 185.7625,
+              "skull_edge_mae": 203.2536,
+              "psnr": 27.2729,
+              "ssim": 0.8373,
+              "hf_fft_err": 0.0584,
+              "grad_ratio": 0.5373,
+              "judge_mac100": 0.7288,
+              "judge_m1": 0.8383
+            }
+          }
+        }
+      }
+    },
+    "v5_wm_plus_best_k1": {
+      "params_m": 239.69,
+      "best_ep": 160,
+      "bridge_sigma": 0.28,
+      "rollout_mode": "ar",
+      "sec_per_scan": 4.05,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 91.066,
+            "brain_hu_mae": 9.5942,
+            "bone_hu_mae": 260.7755,
+            "skull_edge_mae": 302.2578,
+            "psnr": 24.016,
+            "ssim": 0.8131,
+            "hf_fft_err": 0.4074,
+            "grad_ratio": 0.8426,
+            "judge_mac100": 0.7474,
+            "judge_m1": 0.8475
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 106.9989,
+              "brain_hu_mae": 12.7476,
+              "bone_hu_mae": 303.8495,
+              "skull_edge_mae": 348.7605,
+              "psnr": 22.588,
+              "ssim": 0.7811,
+              "hf_fft_err": 0.6189,
+              "grad_ratio": 0.8446,
+              "judge_mac100": 0.7261,
+              "judge_m1": 0.8223
+            },
+            "synthrad2023": {
+              "head_hu_mae": 68.5726,
+              "brain_hu_mae": 5.1424,
+              "bone_hu_mae": 199.9651,
+              "skull_edge_mae": 236.6068,
+              "psnr": 26.0319,
+              "ssim": 0.8583,
+              "hf_fft_err": 0.1086,
+              "grad_ratio": 0.8397,
+              "judge_mac100": 0.7776,
+              "judge_m1": 0.8831
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 75.2246,
+            "brain_hu_mae": 5.908,
+            "bone_hu_mae": 206.851,
+            "skull_edge_mae": 250.9401,
+            "psnr": 25.9221,
+            "ssim": 0.8213,
+            "hf_fft_err": 0.06,
+            "grad_ratio": 0.7252,
+            "judge_mac100": 0.6676,
+            "judge_m1": 0.7774
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 75.2246,
+              "brain_hu_mae": 5.908,
+              "bone_hu_mae": 206.851,
+              "skull_edge_mae": 250.9401,
+              "psnr": 25.9221,
+              "ssim": 0.8213,
+              "hf_fft_err": 0.06,
+              "grad_ratio": 0.7252,
+              "judge_mac100": 0.6676,
+              "judge_m1": 0.7774
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 89.4993,
+            "brain_hu_mae": 9.2296,
+            "bone_hu_mae": 255.4423,
+            "skull_edge_mae": 297.1824,
+            "psnr": 24.2045,
+            "ssim": 0.8139,
+            "hf_fft_err": 0.373,
+            "grad_ratio": 0.8309,
+            "judge_mac100": 0.7395,
+            "judge_m1": 0.8405
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 106.9989,
+              "brain_hu_mae": 12.7476,
+              "bone_hu_mae": 303.8495,
+              "skull_edge_mae": 348.7605,
+              "psnr": 22.588,
+              "ssim": 0.7811,
+              "hf_fft_err": 0.6189,
+              "grad_ratio": 0.8446,
+              "judge_mac100": 0.7261,
+              "judge_m1": 0.8223
+            },
+            "synthrad2023": {
+              "head_hu_mae": 68.5726,
+              "brain_hu_mae": 5.1424,
+              "bone_hu_mae": 199.9651,
+              "skull_edge_mae": 236.6068,
+              "psnr": 26.0319,
+              "ssim": 0.8583,
+              "hf_fft_err": 0.1086,
+              "grad_ratio": 0.8397,
+              "judge_mac100": 0.7776,
+              "judge_m1": 0.8831
+            },
+            "synthrad2025": {
+              "head_hu_mae": 75.2246,
+              "brain_hu_mae": 5.908,
+              "bone_hu_mae": 206.851,
+              "skull_edge_mae": 250.9401,
+              "psnr": 25.9221,
+              "ssim": 0.8213,
+              "hf_fft_err": 0.06,
+              "grad_ratio": 0.7252,
+              "judge_mac100": 0.6676,
+              "judge_m1": 0.7774
+            }
+          }
+        }
+      }
+    },
+    "v5_wm_refine_best_k1": {
+      "params_m": 239.69,
+      "best_ep": 100,
+      "bridge_sigma": 0.18,
+      "rollout_mode": "hann",
+      "sec_per_scan": 5.51,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 87.5716,
+            "brain_hu_mae": 9.3717,
+            "bone_hu_mae": 264.9263,
+            "skull_edge_mae": 295.8176,
+            "psnr": 24.3235,
+            "ssim": 0.8168,
+            "hf_fft_err": 0.3919,
+            "grad_ratio": 0.7325,
+            "judge_mac100": 0.7458,
+            "judge_m1": 0.8597
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 101.647,
+              "brain_hu_mae": 12.3641,
+              "bone_hu_mae": 307.7964,
+              "skull_edge_mae": 339.9298,
+              "psnr": 23.0221,
+              "ssim": 0.7879,
+              "hf_fft_err": 0.5945,
+              "grad_ratio": 0.7171,
+              "judge_mac100": 0.7263,
+              "judge_m1": 0.8441
+            },
+            "synthrad2023": {
+              "head_hu_mae": 67.7004,
+              "brain_hu_mae": 5.1471,
+              "bone_hu_mae": 204.4039,
+              "skull_edge_mae": 233.5414,
+              "psnr": 26.1607,
+              "ssim": 0.8577,
+              "hf_fft_err": 0.1059,
+              "grad_ratio": 0.7542,
+              "judge_mac100": 0.7734,
+              "judge_m1": 0.8816
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 72.0486,
+            "brain_hu_mae": 5.7525,
+            "bone_hu_mae": 206.976,
+            "skull_edge_mae": 248.2351,
+            "psnr": 26.3162,
+            "ssim": 0.8255,
+            "hf_fft_err": 0.0588,
+            "grad_ratio": 0.7452,
+            "judge_mac100": 0.6717,
+            "judge_m1": 0.7825
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 72.0486,
+              "brain_hu_mae": 5.7525,
+              "bone_hu_mae": 206.976,
+              "skull_edge_mae": 248.2351,
+              "psnr": 26.3162,
+              "ssim": 0.8255,
+              "hf_fft_err": 0.0588,
+              "grad_ratio": 0.7452,
+              "judge_mac100": 0.6717,
+              "judge_m1": 0.7825
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 86.0364,
+            "brain_hu_mae": 9.0137,
+            "bone_hu_mae": 259.195,
+            "skull_edge_mae": 291.1116,
+            "psnr": 24.5205,
+            "ssim": 0.8177,
+            "hf_fft_err": 0.3589,
+            "grad_ratio": 0.7338,
+            "judge_mac100": 0.7385,
+            "judge_m1": 0.852
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 101.647,
+              "brain_hu_mae": 12.3641,
+              "bone_hu_mae": 307.7964,
+              "skull_edge_mae": 339.9298,
+              "psnr": 23.0221,
+              "ssim": 0.7879,
+              "hf_fft_err": 0.5945,
+              "grad_ratio": 0.7171,
+              "judge_mac100": 0.7263,
+              "judge_m1": 0.8441
+            },
+            "synthrad2023": {
+              "head_hu_mae": 67.7004,
+              "brain_hu_mae": 5.1471,
+              "bone_hu_mae": 204.4039,
+              "skull_edge_mae": 233.5414,
+              "psnr": 26.1607,
+              "ssim": 0.8577,
+              "hf_fft_err": 0.1059,
+              "grad_ratio": 0.7542,
+              "judge_mac100": 0.7734,
+              "judge_m1": 0.8816
+            },
+            "synthrad2025": {
+              "head_hu_mae": 72.0486,
+              "brain_hu_mae": 5.7525,
+              "bone_hu_mae": 206.976,
+              "skull_edge_mae": 248.2351,
+              "psnr": 26.3162,
+              "ssim": 0.8255,
+              "hf_fft_err": 0.0588,
+              "grad_ratio": 0.7452,
+              "judge_mac100": 0.6717,
+              "judge_m1": 0.7825
+            }
+          }
+        }
+      }
+    },
+    "v5_wm_refine_best_k2": {
+      "params_m": 239.69,
+      "best_ep": 100,
+      "bridge_sigma": 0.18,
+      "rollout_mode": "hann",
+      "sec_per_scan": 11.02,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 84.3046,
+            "brain_hu_mae": 9.3961,
+            "bone_hu_mae": 254.0101,
+            "skull_edge_mae": 284.6861,
+            "psnr": 24.6654,
+            "ssim": 0.8174,
+            "hf_fft_err": 0.4029,
+            "grad_ratio": 0.7374,
+            "judge_mac100": 0.7086,
+            "judge_m1": 0.8066
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 98.1929,
+              "brain_hu_mae": 12.6543,
+              "bone_hu_mae": 295.3118,
+              "skull_edge_mae": 327.0307,
+              "psnr": 23.3646,
+              "ssim": 0.7837,
+              "hf_fft_err": 0.6133,
+              "grad_ratio": 0.7624,
+              "judge_mac100": 0.6517,
+              "judge_m1": 0.7475
+            },
+            "synthrad2023": {
+              "head_hu_mae": 64.6976,
+              "brain_hu_mae": 4.7962,
+              "bone_hu_mae": 195.7019,
+              "skull_edge_mae": 224.9054,
+              "psnr": 26.5018,
+              "ssim": 0.8649,
+              "hf_fft_err": 0.106,
+              "grad_ratio": 0.702,
+              "judge_mac100": 0.7889,
+              "judge_m1": 0.89
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 69.3719,
+            "brain_hu_mae": 5.4237,
+            "bone_hu_mae": 198.8553,
+            "skull_edge_mae": 238.4299,
+            "psnr": 26.6165,
+            "ssim": 0.8329,
+            "hf_fft_err": 0.0588,
+            "grad_ratio": 0.6569,
+            "judge_mac100": 0.6788,
+            "judge_m1": 0.7922
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 69.3719,
+              "brain_hu_mae": 5.4237,
+              "bone_hu_mae": 198.8553,
+              "skull_edge_mae": 238.4299,
+              "psnr": 26.6165,
+              "ssim": 0.8329,
+              "hf_fft_err": 0.0588,
+              "grad_ratio": 0.6569,
+              "judge_mac100": 0.6788,
+              "judge_m1": 0.7922
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 82.8278,
+            "brain_hu_mae": 9.0032,
+            "bone_hu_mae": 248.5553,
+            "skull_edge_mae": 280.1113,
+            "psnr": 24.8584,
+            "ssim": 0.8189,
+            "hf_fft_err": 0.3689,
+            "grad_ratio": 0.7294,
+            "judge_mac100": 0.7057,
+            "judge_m1": 0.8052
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 98.1929,
+              "brain_hu_mae": 12.6543,
+              "bone_hu_mae": 295.3118,
+              "skull_edge_mae": 327.0307,
+              "psnr": 23.3646,
+              "ssim": 0.7837,
+              "hf_fft_err": 0.6133,
+              "grad_ratio": 0.7624,
+              "judge_mac100": 0.6517,
+              "judge_m1": 0.7475
+            },
+            "synthrad2023": {
+              "head_hu_mae": 64.6976,
+              "brain_hu_mae": 4.7962,
+              "bone_hu_mae": 195.7019,
+              "skull_edge_mae": 224.9054,
+              "psnr": 26.5018,
+              "ssim": 0.8649,
+              "hf_fft_err": 0.106,
+              "grad_ratio": 0.702,
+              "judge_mac100": 0.7889,
+              "judge_m1": 0.89
+            },
+            "synthrad2025": {
+              "head_hu_mae": 69.3719,
+              "brain_hu_mae": 5.4237,
+              "bone_hu_mae": 198.8553,
+              "skull_edge_mae": 238.4299,
+              "psnr": 26.6165,
+              "ssim": 0.8329,
+              "hf_fft_err": 0.0588,
+              "grad_ratio": 0.6569,
+              "judge_mac100": 0.6788,
+              "judge_m1": 0.7922
+            }
+          }
+        }
+      }
+    },
+    "v5_wm_refine_v2_k1": {
+      "params_m": 239.69,
+      "best_ep": 80,
+      "bridge_sigma": 0.12,
+      "rollout_mode": "hann",
+      "sec_per_scan": 4.97,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 85.6328,
+            "brain_hu_mae": 8.9767,
+            "bone_hu_mae": 262.6229,
+            "skull_edge_mae": 290.616,
+            "psnr": 24.4886,
+            "ssim": 0.8238,
+            "hf_fft_err": 0.3843,
+            "grad_ratio": 0.6629,
+            "judge_mac100": 0.7593,
+            "judge_m1": 0.8735
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 99.0283,
+              "brain_hu_mae": 11.7531,
+              "bone_hu_mae": 304.9842,
+              "skull_edge_mae": 334.0553,
+              "psnr": 23.1995,
+              "ssim": 0.7984,
+              "hf_fft_err": 0.5824,
+              "grad_ratio": 0.6237,
+              "judge_mac100": 0.7451,
+              "judge_m1": 0.8658
+            },
+            "synthrad2023": {
+              "head_hu_mae": 66.7216,
+              "brain_hu_mae": 5.057,
+              "bone_hu_mae": 202.8188,
+              "skull_edge_mae": 229.29,
+              "psnr": 26.3084,
+              "ssim": 0.8597,
+              "hf_fft_err": 0.1047,
+              "grad_ratio": 0.7183,
+              "judge_mac100": 0.7794,
+              "judge_m1": 0.8844
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 71.0423,
+            "brain_hu_mae": 5.6773,
+            "bone_hu_mae": 208.2386,
+            "skull_edge_mae": 241.9657,
+            "psnr": 26.4833,
+            "ssim": 0.8276,
+            "hf_fft_err": 0.0583,
+            "grad_ratio": 0.7167,
+            "judge_mac100": 0.6821,
+            "judge_m1": 0.7921
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 71.0423,
+              "brain_hu_mae": 5.6773,
+              "bone_hu_mae": 208.2386,
+              "skull_edge_mae": 241.9657,
+              "psnr": 26.4833,
+              "ssim": 0.8276,
+              "hf_fft_err": 0.0583,
+              "grad_ratio": 0.7167,
+              "judge_mac100": 0.6821,
+              "judge_m1": 0.7921
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 84.1898,
+            "brain_hu_mae": 8.6504,
+            "bone_hu_mae": 257.2442,
+            "skull_edge_mae": 285.8045,
+            "psnr": 24.6858,
+            "ssim": 0.8242,
+            "hf_fft_err": 0.3521,
+            "grad_ratio": 0.6683,
+            "judge_mac100": 0.7517,
+            "judge_m1": 0.8655
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 99.0283,
+              "brain_hu_mae": 11.7531,
+              "bone_hu_mae": 304.9842,
+              "skull_edge_mae": 334.0553,
+              "psnr": 23.1995,
+              "ssim": 0.7984,
+              "hf_fft_err": 0.5824,
+              "grad_ratio": 0.6237,
+              "judge_mac100": 0.7451,
+              "judge_m1": 0.8658
+            },
+            "synthrad2023": {
+              "head_hu_mae": 66.7216,
+              "brain_hu_mae": 5.057,
+              "bone_hu_mae": 202.8188,
+              "skull_edge_mae": 229.29,
+              "psnr": 26.3084,
+              "ssim": 0.8597,
+              "hf_fft_err": 0.1047,
+              "grad_ratio": 0.7183,
+              "judge_mac100": 0.7794,
+              "judge_m1": 0.8844
+            },
+            "synthrad2025": {
+              "head_hu_mae": 71.0423,
+              "brain_hu_mae": 5.6773,
+              "bone_hu_mae": 208.2386,
+              "skull_edge_mae": 241.9657,
+              "psnr": 26.4833,
+              "ssim": 0.8276,
+              "hf_fft_err": 0.0583,
+              "grad_ratio": 0.7167,
+              "judge_mac100": 0.6821,
+              "judge_m1": 0.7921
+            }
+          }
+        }
+      }
+    },
+    "v5_wm_refine_v2_k2": {
+      "params_m": 239.69,
+      "best_ep": 80,
+      "bridge_sigma": 0.12,
+      "rollout_mode": "hann",
+      "sec_per_scan": 9.94,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 82.6432,
+            "brain_hu_mae": 8.901,
+            "bone_hu_mae": 253.0646,
+            "skull_edge_mae": 281.0838,
+            "psnr": 24.7895,
+            "ssim": 0.8259,
+            "hf_fft_err": 0.3899,
+            "grad_ratio": 0.6606,
+            "judge_mac100": 0.7443,
+            "judge_m1": 0.8477
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 95.7163,
+              "brain_hu_mae": 11.848,
+              "bone_hu_mae": 294.0178,
+              "skull_edge_mae": 322.932,
+              "psnr": 23.5046,
+              "ssim": 0.7975,
+              "hf_fft_err": 0.5921,
+              "grad_ratio": 0.6596,
+              "judge_mac100": 0.71,
+              "judge_m1": 0.8164
+            },
+            "synthrad2023": {
+              "head_hu_mae": 64.1872,
+              "brain_hu_mae": 4.7407,
+              "bone_hu_mae": 195.2483,
+              "skull_edge_mae": 222.004,
+              "psnr": 26.6034,
+              "ssim": 0.8659,
+              "hf_fft_err": 0.1044,
+              "grad_ratio": 0.6619,
+              "judge_mac100": 0.7928,
+              "judge_m1": 0.8918
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 68.8473,
+            "brain_hu_mae": 5.434,
+            "bone_hu_mae": 201.2111,
+            "skull_edge_mae": 233.2649,
+            "psnr": 26.7414,
+            "ssim": 0.8338,
+            "hf_fft_err": 0.0581,
+            "grad_ratio": 0.6357,
+            "judge_mac100": 0.6867,
+            "judge_m1": 0.7971
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 68.8473,
+              "brain_hu_mae": 5.434,
+              "bone_hu_mae": 201.2111,
+              "skull_edge_mae": 233.2649,
+              "psnr": 26.7414,
+              "ssim": 0.8338,
+              "hf_fft_err": 0.0581,
+              "grad_ratio": 0.6357,
+              "judge_mac100": 0.6867,
+              "judge_m1": 0.7971
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 81.2788,
+            "brain_hu_mae": 8.5582,
+            "bone_hu_mae": 247.9362,
+            "skull_edge_mae": 276.3545,
+            "psnr": 24.9825,
+            "ssim": 0.8267,
+            "hf_fft_err": 0.3571,
+            "grad_ratio": 0.6581,
+            "judge_mac100": 0.7386,
+            "judge_m1": 0.8427
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 95.7163,
+              "brain_hu_mae": 11.848,
+              "bone_hu_mae": 294.0178,
+              "skull_edge_mae": 322.932,
+              "psnr": 23.5046,
+              "ssim": 0.7975,
+              "hf_fft_err": 0.5921,
+              "grad_ratio": 0.6596,
+              "judge_mac100": 0.71,
+              "judge_m1": 0.8164
+            },
+            "synthrad2023": {
+              "head_hu_mae": 64.1872,
+              "brain_hu_mae": 4.7407,
+              "bone_hu_mae": 195.2483,
+              "skull_edge_mae": 222.004,
+              "psnr": 26.6034,
+              "ssim": 0.8659,
+              "hf_fft_err": 0.1044,
+              "grad_ratio": 0.6619,
+              "judge_mac100": 0.7928,
+              "judge_m1": 0.8918
+            },
+            "synthrad2025": {
+              "head_hu_mae": 68.8473,
+              "brain_hu_mae": 5.434,
+              "bone_hu_mae": 201.2111,
+              "skull_edge_mae": 233.2649,
+              "psnr": 26.7414,
+              "ssim": 0.8338,
+              "hf_fft_err": 0.0581,
+              "grad_ratio": 0.6357,
+              "judge_mac100": 0.6867,
+              "judge_m1": 0.7971
+            }
+          }
+        }
+      }
+    }
+  }
+}

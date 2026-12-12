@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIGMENT-MRI2CT v5 — Zero-Server Browser WebGPU / WASM</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.all.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="badge-row">
+        <span class="pill pill-accent">100% Client-Side</span>
+        <span class="pill" id="backend-badge">Detecting WebGPU / WASM…</span>
+        <span class="pill pill-dim">Zero Server Upload</span>
+      </div>
+      <h1>PIGMENT-MRI2CT <span class="ver">v5 + FLUX.2</span></h1>
+      <p class="subtitle">
+        Standalone, label-free 3D T1w MRI → Full-HU (<code>-1024..+2048 HU</code>) Head CT synthesis directly in your browser.
+      </p>
+    </div>
+    <nav class="eco-links">
+      <a href="https://huggingface.co/mkieffer/pigment-mri2ct" target="_blank">MRI2CT Weights</a>
+      <a href="https://huggingface.co/spaces/mkieffer/bucket" target="_blank">3D CT &amp; MMA Viewer</a>
+      <a href="https://huggingface.co/mkieffer/pigment-101" target="_blank">PIGMENT-101</a>
+      <a href="https://huggingface.co/mkieffer/pigment-33" target="_blank">PIGMENT-33</a>
+      <a href="https://huggingface.co/datasets/mkieffer/pigment-mma-m1-atlas" target="_blank">11.7k Atlas</a>
+      <a href="https://github.com/thepiglab/pigment" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab active" data-tab="live">1. Live Browser MRI → CT (WebGPU / WASM)</button>
+      <button class="tab" data-tab="explorer">2. 60-FPS Locked-Test Explorer (v5 vs. FLUX.2)</button>
+      <button class="tab" data-tab="benchmarks">3. CT Windows &amp; Model Lineage</button>
+    </div>
+
+    <!-- TAB 1: LIVE ZERO-SERVER BROWSER CONVERTER -->
+    <section id="tab-live" class="panel active">
+      <div class="controls-grid">
+        <div class="card dropzone" id="dropzone">
+          <input type="file" id="file-input" accept=".nii,.gz,.nii.gz" hidden />
+          <div class="dz-title">Drop 3D T1w MRI (<code>.nii</code> or <code>.nii.gz</code>)</div>
+          <div class="dz-sub">Processed 100% locally in your browser memory — never uploaded.</div>
+          <div class="dz-actions">
+            <button class="btn btn-primary" id="btn-choose">Choose NIfTI File</button>
+            <button class="btn" id="btn-try-sample">Try Built-In Locked-Test MRI</button>
+          </div>
+          <div class="file-label" id="file-label">No file selected</div>
+        </div>
+
+        <div class="card">
+          <label class="field">
+            <span>Target CT Scanner Style</span>
+            <select id="live-style">
+              <option value="0">0 — Brain Soft-Tissue Kernel (Sun Yat-sen)</option>
+              <option value="1">1 — Sharp Bone Kernel (Sun Yat-sen)</option>
+              <option value="2" selected>2 — Brain Radiotherapy CT (SynthRAD2023)</option>
+              <option value="3">3 — Head &amp; Neck Radiotherapy CT (SynthRAD2025)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Execution Backend</span>
+            <select id="live-ep">
+              <option value="auto" selected>Auto (WebGPU → WASM SIMD fallback)</option>
+              <option value="webgpu">WebGPU (Laptop GPU)</option>
+              <option value="wasm">WASM SIMD (CPU)</option>
+            </select>
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-accent" id="btn-run-live" disabled>Synthesize Full-HU 3D CT</button>
+            <button class="btn" id="btn-download-nii" disabled>Download .nii.gz</button>
+          </div>
+          <div class="status-line" id="live-status">Ready. Select an MRI or click "Try Built-In Locked-Test MRI".</div>
+          <div class="progress-track"><div class="progress-bar" id="live-progress"></div></div>
+        </div>
+      </div>
+
+      <div class="card viewer-card" id="live-viewer-card" style="display:none;">
+        <div class="viewer-toolbar">
+          <div class="preset-group">
+            <button class="chip active" data-lo="0" data-hi="80">Brain (0..80 HU)</button>
+            <button class="chip" data-lo="-150" data-hi="250">Subdural (-150..250)</button>
+            <button class="chip" data-lo="-400" data-hi="1600">Bone (-400..1600)</button>
+            <button class="chip" data-lo="-1024" data-hi="2048">Full (-1024..2048)</button>
+          </div>
+          <div class="sliders-inline">
+            <label>Axial <input type="range" id="live-ax" min="0" max="95" value="54" /></label>
+            <label>Coronal <input type="range" id="live-co" min="0" max="159" value="80" /></label>
+            <label>Sagittal <input type="range" id="live-sa" min="0" max="127" value="64" /></label>
+            <label>Min HU <input type="number" id="live-lo" value="0" step="10" /></label>
+            <label>Max HU <input type="number" id="live-hi" value="80" step="10" /></label>
+          </div>
+        </div>
+        <div class="tri-grid">
+          <div class="tri-col">
+            <div class="tri-hdr">Axial — Input T1w MRI vs. Synthesized CT</div>
+            <div class="canvas-pair">
+              <canvas id="c-live-t1-ax"></canvas>
+              <canvas id="c-live-ct-ax"></canvas>
+            </div>
+          </div>
+          <div class="tri-col">
+            <div class="tri-hdr">Coronal — Input T1w MRI vs. Synthesized CT</div>
+            <div class="canvas-pair">
+              <canvas id="c-live-t1-co"></canvas>
+              <canvas id="c-live-ct-co"></canvas>
+            </div>
+          </div>
+          <div class="tri-col">
+            <div class="tri-hdr">Sagittal — Input T1w MRI vs. Synthesized CT</div>
+            <div class="canvas-pair">
+              <canvas id="c-live-t1-sa"></canvas>
+              <canvas id="c-live-ct-sa"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 60-FPS INTERACTIVE MULTI-MODEL LOCKED-TEST EXPLORER -->
+    <section id="tab-explorer" class="panel">
+      <div class="card exp-controls">
+        <label class="field">
+          <span>Locked-Test Case</span>
+          <select id="exp-case"></select>
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <select id="exp-model">
+            <option value="v5_photosharp" selected>v5-PhotoSharp (29M 0.67mm Champion)</option>
+            <option value="v5_wm_bridge">v5-WM-Bridge (240M FLUX.2 3D DiT)</option>
+            <option value="v5_flux2_lora">v5-FLUX.2-LoRA-3D (4B Pre-Trained)</option>
+            <option value="v4_fullhu">v4-FullHU (28.6M Baseline)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Plane</span>
+          <select id="exp-plane">
+            <option value="Axial" selected>Axial</option>
+            <option value="Coronal">Coronal</option>
+            <option value="Sagittal">Sagittal</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>CT Window</span>
+          <select id="exp-preset">
+            <option value="0,80" selected>Brain (0 to 80 HU)</option>
+            <option value="-150,250">Subdural / Soft (-150 to 250 HU)</option>
+            <option value="-400,1600">Bone (-400 to 1600 HU)</option>
+            <option value="-1024,2048">Full Range (-1024 to 2048 HU)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Slice <strong id="exp-slice-val">56%</strong></span>
+          <input type="range" id="exp-slice" min="5" max="95" value="56" />
+        </label>
+        <label class="field chk-field">
+          <input type="checkbox" id="exp-zoom" />
+          <span>2× High-Freq Zoom</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="exp-metrics" id="exp-metrics">Loading locked-test showcase stack…</div>
+        <div class="quad-grid">
+          <figure><figcaption>Input T1w MRI</figcaption><canvas id="c-exp-t1"></canvas></figure>
+          <figure><figcaption id="cap-exp-pred">Synthesized CT</figcaption><canvas id="c-exp-pr"></canvas></figure>
+          <figure><figcaption>Ground-Truth CT</figcaption><canvas id="c-exp-gt"></canvas></figure>
+          <figure><figcaption>Signed Error (±120 HU)</figcaption><canvas id="c-exp-err"></canvas></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SHOWCASE, BENCHMARKS & MODEL LINEAGE -->
+    <section id="tab-benchmarks" class="panel">
+      <div class="card note-box">
+        <strong>Reading Brain vs. Bone CT Windows:</strong> Each locked-test patient is shown in two standard clinical windows:
+        <strong>Brain Window (<code>0..80 HU</code>)</strong> expands soft-tissue brain contrast (CSF, gray/white matter, lesions) while bone clips white;
+        <strong>Bone Window (<code>-400..+1600 HU</code>)</strong> reveals inner/outer skull tables and spongy diploë marrow while brain compresses to uniform dark gray.
+      </div>
+
+      <div class="card">
+        <h2>Synthesizer → Parcellation Provenance Ledger</h2>
+        <table class="tbl">
+          <thead>
+            <tr><th>Synthesizer Version</th><th>Resolution &amp; Architecture</th><th>Used to Train PIGMENT?</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>MRI2CT v3</code> (legacy)</td><td><code>9.5M</code> label-dependent, Brain-window only</td><td>Trained <strong>PIGMENT-101 v1</strong> &amp; <strong>PIGMENT-33</strong></td></tr>
+            <tr><td><code>MRI2CT v4-Synth / FullHU</code></td><td><code>28.6M</code> 4-style Full-HU (<code>128×160×96</code>)</td><td><strong>v4-Synth</strong> trained <strong>PIGMENT-101 v2</strong> (<code>57M/229M/1.11B</code>); <strong>v4-FullHU</strong> is coarse prior for <code>v5</code></td></tr>
+            <tr><td><strong><code>MRI2CT v5-PhotoClean / Sharp / PhotoSharp</code></strong></td><td><code>29M</code> native <code>0.67 mm</code> 3D U-Net + Dual-Scale PatchGAN + 3D FFT</td><td>Standalone sub-mm champions; <code>synth_ct_v5</code> trained <code>PIGMENT-33 v2</code> &amp; <code>PIGMENT-101 v2</code> Edge</td></tr>
+            <tr><td><strong><code>MRI2CT v5-WM-Refine-v2</code></strong></td><td><code>240M</code> Hann Zero-Drift 3D World Model DiT on BFL <code>FLUX.2</code> latents</td><td>Standalone photorealistic 3D CT champion</td></tr>
+            <tr><td><code>MRI2CT v5-FLUX.2-LoRA-3D</code></td><td>BFL <code>FLUX.2-klein-base-4B</code> (Apache 2.0) + <code>r=64</code> LoRA</td><td>Standalone synthesis &amp; benchmark</td></tr>
+            <tr><td><strong><code>MRI2CT v5-Browser</code></strong></td><td><code>10.4M</code> single-pass FP32/FP16 ONNX</td><td>Powers this zero-server WebGPU / WASM browser converter</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

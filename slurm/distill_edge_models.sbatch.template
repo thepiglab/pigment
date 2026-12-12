@@ -1,0 +1,37 @@
+#!/bin/bash
+#SBATCH --job-name=pigment-distill-edge
+#SBATCH --account=<ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --qos=<QOS>
+#SBATCH --gres=gpu:<NUM_GPUS>
+#SBATCH --cpus-per-task=<CPUS_PER_TASK>
+#SBATCH --mem=<MEM>
+#SBATCH --time=<TIME>
+#SBATCH --output=logs/distill_edge_%j.out
+#SBATCH --error=logs/distill_edge_%j.err
+
+set -euo pipefail
+cd <WORK_DIR>
+mkdir -p logs <OUT_DIR>
+
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+
+# Set N_CLS=101 or 33, ARCH=v8_hybrid_attn (9.5M browser WASM) or frontier_cpu_14m (14M CPU ONNX)
+N_CLS="${N_CLS:-101}"
+ARCH="${ARCH:-v8_hybrid_attn}"
+
+"${PYTHON_BIN}" -u train/distill_frontier_lab.py \
+  --n-cls "${N_CLS}" \
+  --manifest <DATA_DIR>/v2_splits/manifest_v2.json \
+  --real-npz-dir <DATA_DIR>/v2_cache/real_paired \
+  --synth-npz-dir <DATA_DIR>/v2_cache/synth_ct_v5 \
+  --pseudo-npz-dir <DATA_DIR>/v2_cache/v2_real_pseudo \
+  --datasets isles24,sunyatsen,synthrad2023,synthrad2025 \
+  --teacher <OUT_DIR>/teacher_best.pt \
+  --arch "${ARCH}" \
+  --opt muon --lr 0.0009 --soft-w 0.55 --temp 2.0 \
+  --view-mode consistent --mixup-prob 0.0 --cutmix-prob 0.0 --ood-noise-prob 0.0 \
+  --logit-std --cwd-w 0.25 --cwd-temp 2.0 --dkd-w 0.25 --dkd-beta 4.0 --ms-ds-w 0.15 \
+  --synth-frac 0.30 --pseudo-frac 0.35 --pseudo-weight 0.85 \
+  --epochs 40 --batch 6 --eval-every 5 \
+  --out-dir <OUT_DIR>/edge_distill

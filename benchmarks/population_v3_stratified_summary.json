@@ -1,0 +1,175 @@
+{
+  "n_scans_merged": 11736,
+  "n_hemispheres_rank1": 23164,
+  "by_pathology": {
+    "Normal NCCT": {
+      "n_hemispheres": 10576,
+      "dist_mm_median": 0.83,
+      "dist_mm_iqr": [
+        0.59,
+        1.36
+      ],
+      "diam_mm_median": 0.5,
+      "path_mm_median": 109.5
+    },
+    "High-Res CTA": {
+      "n_hemispheres": 3180,
+      "dist_mm_median": 0.45,
+      "dist_mm_iqr": [
+        0.26,
+        0.91
+      ],
+      "diam_mm_median": 0.85,
+      "path_mm_median": 133.2
+    },
+    "Acute ICH": {
+      "n_hemispheres": 6563,
+      "dist_mm_median": 0.98,
+      "dist_mm_iqr": [
+        0.69,
+        1.5
+      ],
+      "diam_mm_median": 0.52,
+      "path_mm_median": 102.7
+    },
+    "Acute Stroke": {
+      "n_hemispheres": 588,
+      "dist_mm_median": 0.77,
+      "dist_mm_iqr": [
+        0.44,
+        1.25
+      ],
+      "diam_mm_median": 0.82,
+      "path_mm_median": 116.1
+    },
+    "Brain/HN RT": {
+      "n_hemispheres": 1007,
+      "dist_mm_median": 0.3,
+      "dist_mm_iqr": [
+        0.12,
+        0.81
+      ],
+      "diam_mm_median": 0.71,
+      "path_mm_median": 122.0
+    },
+    "Global Clinical NCCT": {
+      "n_hemispheres": 1250,
+      "dist_mm_median": 0.72,
+      "dist_mm_iqr": [
+        0.22,
+        2.68
+      ],
+      "diam_mm_median": 0.51,
+      "path_mm_median": 150.5
+    }
+  },
+  "by_age_decade": {
+    "<40": {
+      "Female": {
+        "n": 232,
+        "dist_mean": 0.47,
+        "diam_mean": 0.861
+      },
+      "Male": {
+        "n": 124,
+        "dist_mean": 0.55,
+        "diam_mean": 0.875
+      }
+    },
+    "40s": {
+      "Female": {
+        "n": 308,
+        "dist_mean": 0.64,
+        "diam_mean": 0.837
+      },
+      "Male": {
+        "n": 127,
+        "dist_mean": 0.74,
+        "diam_mean": 0.871
+      }
+    },
+    "50s": {
+      "Female": {
+        "n": 383,
+        "dist_mean": 0.72,
+        "diam_mean": 0.868
+      },
+      "Male": {
+        "n": 237,
+        "dist_mean": 0.7,
+        "diam_mean": 0.904
+      }
+    },
+    "60s": {
+      "Female": {
+        "n": 466,
+        "dist_mean": 0.81,
+        "diam_mean": 0.89
+      },
+      "Male": {
+        "n": 244,
+        "dist_mean": 0.74,
+        "diam_mean": 0.926
+      }
+    },
+    "70s": {
+      "Female": {
+        "n": 331,
+        "dist_mean": 0.81,
+        "diam_mean": 0.846
+      },
+      "Male": {
+        "n": 112,
+        "dist_mean": 0.81,
+        "diam_mean": 0.91
+      }
+    },
+    "80+": {
+      "Female": {
+        "n": 210,
+        "dist_mean": 0.85,
+        "diam_mean": 0.835
+      },
+      "Male": {
+        "n": 102,
+        "dist_mean": 0.75,
+        "diam_mean": 0.89
+      }
+    }
+  },
+  "by_sex": {
+    "Female": {
+      "n_hemispheres": 1930,
+      "dist_mm_mean": 0.73,
+      "dist_mm_median": 0.43,
+      "diam_mm_mean": 0.86,
+      "path_mm_mean": 141.1
+    },
+    "Male": {
+      "n_hemispheres": 946,
+      "dist_mm_mean": 0.72,
+      "dist_mm_median": 0.45,
+      "diam_mm_mean": 0.901,
+      "path_mm_mean": 140.0
+    }
+  },
+  "tests": {
+    "dist_normal_vs_ich_p": 3.732009062932242e-54,
+    "dist_normal_vs_cta_p": 0.0,
+    "age_slope_dist_mm": {
+      "slope_per_decade": 0.0573,
+      "r": 0.098,
+      "p": 1.3968002211585472e-07
+    },
+    "age_slope_diam_mm": {
+      "slope_per_decade": 0.0033,
+      "r": 0.0121,
+      "p": 0.5172998418451681
+    },
+    "lr_asymmetry": {
+      "n_bilateral": 11468,
+      "pearson_r": 0.3781,
+      "median_L_minus_R_mm": -0.085
+    }
+  }
+}

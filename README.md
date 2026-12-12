@@ -136,7 +136,10 @@ Job templates for a Slurm cluster are in `slurm/`.
 | `mri2ct_infer.py` | MRI in, CT out |
 | `export_onnx.py` | writes the ONNX files and checks them against PyTorch |
 | `build_mma_m1_population_atlas.py` | gathers the artery measurements and draws the atlas figures |
-| `train/` | every training, distilling and scoring script in the table above, plus `optimizers_v10.py` and `flux2_latents.py` that they share |
+| `train/` | every data-prep, training, distilling, and scoring script in the table above, plus `optimizers_v10.py` and `flux2_latents.py` |
+| `classical/` | classical registration / MALF / template M1 segmentation baseline and Rust template exporter |
+| `web_mri2ct/` | zero-server client-side WebGPU/WASM MRI → CT browser frontend (`index.html`, `app.js`, `style.css`, sample packer) |
+| `benchmarks/` | locked-test `2×2` evaluation JSONs, `v3` atlas summaries, and single-GPU CUDA runtime profiles |
 | `slurm/` | job templates, with no cluster names in them |
 | `docs/LINEAGE.md` | which data trained which model |
 | `docs/RUNTIME_PROFILES.md` | speed on each GPU and CPU tested |

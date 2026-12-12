@@ -1,0 +1,50 @@
+{
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "sm": "SM120",
+  "vram_gb": 95.0,
+  "model": "PIGMENT-101",
+  "params_m": 1111.24,
+  "res": [
+    160,
+    192,
+    128
+  ],
+  "fused_ops": true,
+  "parity": {
+    "build_5ch_max_diff": 0.0,
+    "tta_argmax_exact_match_pct": 100.0,
+    "tta_m1_prob_max_diff": 6.1e-05,
+    "tta_ba4_prob_max_diff": 6.1e-05,
+    "sample_master_256x256x192_k222_ms": 0.14,
+    "project_fullres_256x256x192_ms": 0.1
+  },
+  "throughput": [
+    {
+      "batch_size": 1,
+      "tta": true,
+      "batch_ms": 1909.4,
+      "ms_per_scan": 1909.4,
+      "scans_per_min": 31.4,
+      "scans_per_hour": 1885.0,
+      "peak_vram_gb": 26.48
+    },
+    {
+      "batch_size": 2,
+      "tta": true,
+      "batch_ms": 3644.8,
+      "ms_per_scan": 1822.4,
+      "scans_per_min": 32.9,
+      "scans_per_hour": 1975.0,
+      "peak_vram_gb": 42.41
+    },
+    {
+      "batch_size": 4,
+      "tta": true,
+      "batch_ms": 7595.0,
+      "ms_per_scan": 1898.8,
+      "scans_per_min": 31.6,
+      "scans_per_hour": 1896.0,
+      "peak_vram_gb": 63.02
+    }
+  ]
+}

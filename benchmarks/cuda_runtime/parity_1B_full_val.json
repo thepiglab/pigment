@@ -1,0 +1,16 @@
+{
+  "voxel_argmax_match_mean_pct": 99.9539,
+  "voxel_argmax_match_min_pct": 99.9414,
+  "mean_abs_m1_prob_diff": 1e-05,
+  "ref_val_mac100": 0.7731,
+  "engine_val_mac100": 0.73904,
+  "diff_mac100": -0.03406,
+  "ref_val_m1": 0.85394,
+  "engine_val_m1": 0.85393,
+  "diff_m1": -0.0,
+  "by_cohort_mac100": {
+    "isles24": 0.68338,
+    "sunyatsen": 0.75704,
+    "synthrad2023": 0.77669
+  }
+}

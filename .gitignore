@@ -26,8 +26,10 @@ checkpoints/
 *.svg
 *.csv
 
-# Cluster / local runner scripts
+# Cluster / local runner scripts & private local notes
 *.sbatch
 *.slurm
 launch_*.sh
+local_notes/
+*_local_archive/
 .DS_Store

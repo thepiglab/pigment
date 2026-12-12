@@ -1,0 +1,52 @@
+{
+  "gpu": "NVIDIA B200",
+  "sm": "SM100",
+  "vram_gb": 178.4,
+  "model": "PIGMENT-101",
+  "params_m": 1111.24,
+  "res": [
+    160,
+    192,
+    128
+  ],
+  "fused_ops": false,
+  "parity": {},
+  "throughput": [
+    {
+      "batch_size": 1,
+      "tta": false,
+      "batch_ms": 457.0,
+      "ms_per_scan": 457.0,
+      "scans_per_min": 131.3,
+      "scans_per_hour": 7878.0,
+      "peak_vram_gb": 12.41
+    },
+    {
+      "batch_size": 2,
+      "tta": false,
+      "batch_ms": 850.2,
+      "ms_per_scan": 425.1,
+      "scans_per_min": 141.1,
+      "scans_per_hour": 8469.0,
+      "peak_vram_gb": 22.72
+    },
+    {
+      "batch_size": 4,
+      "tta": false,
+      "batch_ms": 1820.2,
+      "ms_per_scan": 455.0,
+      "scans_per_min": 131.9,
+      "scans_per_hour": 7911.0,
+      "peak_vram_gb": 51.76
+    },
+    {
+      "batch_size": 6,
+      "tta": false,
+      "batch_ms": 2718.8,
+      "ms_per_scan": 453.1,
+      "scans_per_min": 132.4,
+      "scans_per_hour": 7945.0,
+      "peak_vram_gb": 76.59
+    }
+  ]
+}

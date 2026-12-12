@@ -1,0 +1,59 @@
+{
+  "gpu": "NVIDIA B200",
+  "sm": "SM100",
+  "vram_gb": 178.4,
+  "model": "pigment33",
+  "params_m": 123.5,
+  "res": [
+    160,
+    192,
+    128
+  ],
+  "fused_ops": true,
+  "parity": {
+    "build_5ch_max_diff": 0.0,
+    "tta_argmax_exact_match_pct": 99.99998,
+    "tta_m1_prob_max_diff": 0.000122,
+    "tta_ba4_prob_max_diff": 0.000122,
+    "sample_master_256x256x192_k222_ms": 0.2,
+    "project_fullres_256x256x192_ms": 0.14
+  },
+  "throughput": [
+    {
+      "batch_size": 1,
+      "tta": true,
+      "batch_ms": 314.1,
+      "ms_per_scan": 314.1,
+      "scans_per_min": 191.0,
+      "scans_per_hour": 11460.0,
+      "peak_vram_gb": 5.65
+    },
+    {
+      "batch_size": 2,
+      "tta": true,
+      "batch_ms": 466.4,
+      "ms_per_scan": 233.2,
+      "scans_per_min": 257.3,
+      "scans_per_hour": 15439.0,
+      "peak_vram_gb": 11.04
+    },
+    {
+      "batch_size": 4,
+      "tta": true,
+      "batch_ms": 772.5,
+      "ms_per_scan": 193.1,
+      "scans_per_min": 310.7,
+      "scans_per_hour": 18640.0,
+      "peak_vram_gb": 19.94
+    },
+    {
+      "batch_size": 8,
+      "tta": true,
+      "batch_ms": 1418.4,
+      "ms_per_scan": 177.3,
+      "scans_per_min": 338.4,
+      "scans_per_hour": 20305.0,
+      "peak_vram_gb": 34.0
+    }
+  ]
+}

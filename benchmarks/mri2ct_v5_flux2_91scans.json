@@ -1,0 +1,1270 @@
+{
+  "resolution": [
+    224,
+    256,
+    160
+  ],
+  "voxel_mm": 0.67,
+  "judge": "Independent Frozen PIGMENT-101 229M (resenc_ms, never used in MRI2CT training)",
+  "flux2_decoder": "Black Forest Labs AutoencoderKLFlux2 (Apache 2.0) + pinprick-free despiked flux_rgb_to_hu_v2",
+  "splits": {
+    "v1_old_locked_test": {
+      "n_scans": 82,
+      "cohorts": [
+        "sunyatsen",
+        "synthrad2023"
+      ]
+    },
+    "v2_new_locked_test": {
+      "n_scans": 9,
+      "cohorts": [
+        "synthrad2025"
+      ]
+    },
+    "all_locked_test": {
+      "n_scans": 91,
+      "cohorts": [
+        "sunyatsen",
+        "synthrad2023",
+        "synthrad2025"
+      ]
+    }
+  },
+  "models": {
+    "v4_fullhu_28m": {
+      "params_m": 28.57,
+      "family": "v4 Full-HU 3D U-Net (128x160x96 -> 224x256x160)",
+      "eval_sec_total": 31.5,
+      "sec_per_scan": 0.35,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 74.5531,
+            "brain_hu_mae": 9.1486,
+            "bone_hu_mae": 226.6832,
+            "skull_edge_mae": 247.3692,
+            "psnr": 25.8432,
+            "ssim": 0.8499,
+            "hf_fft_err": 0.4694,
+            "grad_ratio": 0.2256,
+            "judge_mac100": 0.809,
+            "judge_m1": 0.8976
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 85.1515,
+              "brain_hu_mae": 11.6311,
+              "bone_hu_mae": 260.8498,
+              "skull_edge_mae": 283.6512,
+              "psnr": 24.668,
+              "ssim": 0.8322,
+              "hf_fft_err": 0.725,
+              "grad_ratio": 0.1391,
+              "judge_mac100": 0.8077,
+              "judge_m1": 0.8963
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.5906,
+              "brain_hu_mae": 5.6439,
+              "bone_hu_mae": 178.4479,
+              "skull_edge_mae": 196.1477,
+              "psnr": 27.5024,
+              "ssim": 0.875,
+              "hf_fft_err": 0.1086,
+              "grad_ratio": 0.3477,
+              "judge_mac100": 0.811,
+              "judge_m1": 0.8993
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 70.6899,
+            "brain_hu_mae": 11.6118,
+            "bone_hu_mae": 180.3735,
+            "skull_edge_mae": 210.5843,
+            "psnr": 27.0883,
+            "ssim": 0.8247,
+            "hf_fft_err": 0.0597,
+            "grad_ratio": 0.5018,
+            "judge_mac100": 0.7306,
+            "judge_m1": 0.8399
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 70.6899,
+              "brain_hu_mae": 11.6118,
+              "bone_hu_mae": 180.3735,
+              "skull_edge_mae": 210.5843,
+              "psnr": 27.0883,
+              "ssim": 0.8247,
+              "hf_fft_err": 0.0597,
+              "grad_ratio": 0.5018,
+              "judge_mac100": 0.7306,
+              "judge_m1": 0.8399
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 74.171,
+            "brain_hu_mae": 9.3922,
+            "bone_hu_mae": 222.1031,
+            "skull_edge_mae": 243.7312,
+            "psnr": 25.9664,
+            "ssim": 0.8475,
+            "hf_fft_err": 0.4289,
+            "grad_ratio": 0.2529,
+            "judge_mac100": 0.8013,
+            "judge_m1": 0.8919
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 85.1515,
+              "brain_hu_mae": 11.6311,
+              "bone_hu_mae": 260.8498,
+              "skull_edge_mae": 283.6512,
+              "psnr": 24.668,
+              "ssim": 0.8322,
+              "hf_fft_err": 0.725,
+              "grad_ratio": 0.1391,
+              "judge_mac100": 0.8077,
+              "judge_m1": 0.8963
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.5906,
+              "brain_hu_mae": 5.6439,
+              "bone_hu_mae": 178.4479,
+              "skull_edge_mae": 196.1477,
+              "psnr": 27.5024,
+              "ssim": 0.875,
+              "hf_fft_err": 0.1086,
+              "grad_ratio": 0.3477,
+              "judge_mac100": 0.811,
+              "judge_m1": 0.8993
+            },
+            "synthrad2025": {
+              "head_hu_mae": 70.6899,
+              "brain_hu_mae": 11.6118,
+              "bone_hu_mae": 180.3735,
+              "skull_edge_mae": 210.5843,
+              "psnr": 27.0883,
+              "ssim": 0.8247,
+              "hf_fft_err": 0.0597,
+              "grad_ratio": 0.5018,
+              "judge_mac100": 0.7306,
+              "judge_m1": 0.8399
+            }
+          }
+        }
+      }
+    },
+    "v5_clean_29m": {
+      "params_m": 28.58,
+      "family": "v5-Clean 0.67mm 3D Residual U-Net + 3D FFT + Laplacian",
+      "eval_sec_total": 58.5,
+      "sec_per_scan": 0.64,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 74.0656,
+            "brain_hu_mae": 7.8786,
+            "bone_hu_mae": 226.267,
+            "skull_edge_mae": 246.399,
+            "psnr": 25.873,
+            "ssim": 0.8494,
+            "hf_fft_err": 0.4689,
+            "grad_ratio": 0.2406,
+            "judge_mac100": 0.8097,
+            "judge_m1": 0.897
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 84.8498,
+              "brain_hu_mae": 10.2146,
+              "bone_hu_mae": 261.5728,
+              "skull_edge_mae": 282.6158,
+              "psnr": 24.7064,
+              "ssim": 0.8318,
+              "hf_fft_err": 0.7249,
+              "grad_ratio": 0.1451,
+              "judge_mac100": 0.809,
+              "judge_m1": 0.896
+            },
+            "synthrad2023": {
+              "head_hu_mae": 58.8407,
+              "brain_hu_mae": 4.5808,
+              "bone_hu_mae": 176.4235,
+              "skull_edge_mae": 195.2695,
+              "psnr": 27.52,
+              "ssim": 0.8743,
+              "hf_fft_err": 0.1075,
+              "grad_ratio": 0.3755,
+              "judge_mac100": 0.8108,
+              "judge_m1": 0.8984
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 66.1536,
+            "brain_hu_mae": 5.4461,
+            "bone_hu_mae": 181.7022,
+            "skull_edge_mae": 207.7583,
+            "psnr": 27.1944,
+            "ssim": 0.8394,
+            "hf_fft_err": 0.0585,
+            "grad_ratio": 0.5275,
+            "judge_mac100": 0.7289,
+            "judge_m1": 0.8394
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 66.1536,
+              "brain_hu_mae": 5.4461,
+              "bone_hu_mae": 181.7022,
+              "skull_edge_mae": 207.7583,
+              "psnr": 27.1944,
+              "ssim": 0.8394,
+              "hf_fft_err": 0.0585,
+              "grad_ratio": 0.5275,
+              "judge_mac100": 0.7289,
+              "judge_m1": 0.8394
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 73.2831,
+            "brain_hu_mae": 7.638,
+            "bone_hu_mae": 221.8595,
+            "skull_edge_mae": 242.5774,
+            "psnr": 26.0037,
+            "ssim": 0.8485,
+            "hf_fft_err": 0.4283,
+            "grad_ratio": 0.269,
+            "judge_mac100": 0.8017,
+            "judge_m1": 0.8913
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 84.8498,
+              "brain_hu_mae": 10.2146,
+              "bone_hu_mae": 261.5728,
+              "skull_edge_mae": 282.6158,
+              "psnr": 24.7064,
+              "ssim": 0.8318,
+              "hf_fft_err": 0.7249,
+              "grad_ratio": 0.1451,
+              "judge_mac100": 0.809,
+              "judge_m1": 0.896
+            },
+            "synthrad2023": {
+              "head_hu_mae": 58.8407,
+              "brain_hu_mae": 4.5808,
+              "bone_hu_mae": 176.4235,
+              "skull_edge_mae": 195.2695,
+              "psnr": 27.52,
+              "ssim": 0.8743,
+              "hf_fft_err": 0.1075,
+              "grad_ratio": 0.3755,
+              "judge_mac100": 0.8108,
+              "judge_m1": 0.8984
+            },
+            "synthrad2025": {
+              "head_hu_mae": 66.1536,
+              "brain_hu_mae": 5.4461,
+              "bone_hu_mae": 181.7022,
+              "skull_edge_mae": 207.7583,
+              "psnr": 27.1944,
+              "ssim": 0.8394,
+              "hf_fft_err": 0.0585,
+              "grad_ratio": 0.5275,
+              "judge_mac100": 0.7289,
+              "judge_m1": 0.8394
+            }
+          }
+        }
+      }
+    },
+    "v5_sharp_29m": {
+      "params_m": 28.58,
+      "family": "v5-Sharp 0.67mm 3D U-Net + Dual-Scale SN-PatchGAN",
+      "eval_sec_total": 57.5,
+      "sec_per_scan": 0.63,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 72.9661,
+            "brain_hu_mae": 7.9187,
+            "bone_hu_mae": 236.5291,
+            "skull_edge_mae": 254.137,
+            "psnr": 25.7067,
+            "ssim": 0.8414,
+            "hf_fft_err": 0.4152,
+            "grad_ratio": 0.3364,
+            "judge_mac100": 0.8127,
+            "judge_m1": 0.8998
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 82.7424,
+              "brain_hu_mae": 10.3284,
+              "bone_hu_mae": 274.4763,
+              "skull_edge_mae": 289.8763,
+              "psnr": 24.5968,
+              "ssim": 0.8229,
+              "hf_fft_err": 0.634,
+              "grad_ratio": 0.2354,
+              "judge_mac100": 0.8127,
+              "judge_m1": 0.8994
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.1643,
+              "brain_hu_mae": 4.5168,
+              "bone_hu_mae": 182.9566,
+              "skull_edge_mae": 203.6815,
+              "psnr": 27.2735,
+              "ssim": 0.8675,
+              "hf_fft_err": 0.1063,
+              "grad_ratio": 0.479,
+              "judge_mac100": 0.8127,
+              "judge_m1": 0.9005
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 64.9409,
+            "brain_hu_mae": 5.4677,
+            "bone_hu_mae": 183.8469,
+            "skull_edge_mae": 204.5639,
+            "psnr": 27.3312,
+            "ssim": 0.8379,
+            "hf_fft_err": 0.0577,
+            "grad_ratio": 0.6296,
+            "judge_mac100": 0.7313,
+            "judge_m1": 0.8413
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 64.9409,
+              "brain_hu_mae": 5.4677,
+              "bone_hu_mae": 183.8469,
+              "skull_edge_mae": 204.5639,
+              "psnr": 27.3312,
+              "ssim": 0.8379,
+              "hf_fft_err": 0.0577,
+              "grad_ratio": 0.6296,
+              "judge_mac100": 0.7313,
+              "judge_m1": 0.8413
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 72.1724,
+            "brain_hu_mae": 7.6763,
+            "bone_hu_mae": 231.3188,
+            "skull_edge_mae": 249.2342,
+            "psnr": 25.8673,
+            "ssim": 0.841,
+            "hf_fft_err": 0.3798,
+            "grad_ratio": 0.3654,
+            "judge_mac100": 0.8046,
+            "judge_m1": 0.8941
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 82.7424,
+              "brain_hu_mae": 10.3284,
+              "bone_hu_mae": 274.4763,
+              "skull_edge_mae": 289.8763,
+              "psnr": 24.5968,
+              "ssim": 0.8229,
+              "hf_fft_err": 0.634,
+              "grad_ratio": 0.2354,
+              "judge_mac100": 0.8127,
+              "judge_m1": 0.8994
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.1643,
+              "brain_hu_mae": 4.5168,
+              "bone_hu_mae": 182.9566,
+              "skull_edge_mae": 203.6815,
+              "psnr": 27.2735,
+              "ssim": 0.8675,
+              "hf_fft_err": 0.1063,
+              "grad_ratio": 0.479,
+              "judge_mac100": 0.8127,
+              "judge_m1": 0.9005
+            },
+            "synthrad2025": {
+              "head_hu_mae": 64.9409,
+              "brain_hu_mae": 5.4677,
+              "bone_hu_mae": 183.8469,
+              "skull_edge_mae": 204.5639,
+              "psnr": 27.3312,
+              "ssim": 0.8379,
+              "hf_fft_err": 0.0577,
+              "grad_ratio": 0.6296,
+              "judge_mac100": 0.7313,
+              "judge_m1": 0.8413
+            }
+          }
+        }
+      }
+    },
+    "v5_ultrasharp_29m": {
+      "params_m": 28.58,
+      "family": "v5-UltraSharp 0.67mm 3D U-Net + Heavy SN-PatchGAN",
+      "eval_sec_total": 57.5,
+      "sec_per_scan": 0.63,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 73.2192,
+            "brain_hu_mae": 8.2899,
+            "bone_hu_mae": 237.6768,
+            "skull_edge_mae": 254.8615,
+            "psnr": 25.7046,
+            "ssim": 0.8406,
+            "hf_fft_err": 0.3833,
+            "grad_ratio": 0.5373,
+            "judge_mac100": 0.8084,
+            "judge_m1": 0.8988
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 82.9351,
+              "brain_hu_mae": 10.8737,
+              "bone_hu_mae": 275.2432,
+              "skull_edge_mae": 289.2442,
+              "psnr": 24.6226,
+              "ssim": 0.8212,
+              "hf_fft_err": 0.5815,
+              "grad_ratio": 0.436,
+              "judge_mac100": 0.8048,
+              "judge_m1": 0.8974
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.5026,
+              "brain_hu_mae": 4.6421,
+              "bone_hu_mae": 184.6419,
+              "skull_edge_mae": 206.3213,
+              "psnr": 27.2321,
+              "ssim": 0.868,
+              "hf_fft_err": 0.1035,
+              "grad_ratio": 0.6804,
+              "judge_mac100": 0.8135,
+              "judge_m1": 0.9007
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 65.7202,
+            "brain_hu_mae": 5.5812,
+            "bone_hu_mae": 187.0507,
+            "skull_edge_mae": 205.6095,
+            "psnr": 27.2586,
+            "ssim": 0.8342,
+            "hf_fft_err": 0.0621,
+            "grad_ratio": 0.8636,
+            "judge_mac100": 0.7248,
+            "judge_m1": 0.8427
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 65.7202,
+              "brain_hu_mae": 5.5812,
+              "bone_hu_mae": 187.0507,
+              "skull_edge_mae": 205.6095,
+              "psnr": 27.2586,
+              "ssim": 0.8342,
+              "hf_fft_err": 0.0621,
+              "grad_ratio": 0.8636,
+              "judge_mac100": 0.7248,
+              "judge_m1": 0.8427
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 72.4776,
+            "brain_hu_mae": 8.022,
+            "bone_hu_mae": 232.6698,
+            "skull_edge_mae": 249.9904,
+            "psnr": 25.8583,
+            "ssim": 0.84,
+            "hf_fft_err": 0.3515,
+            "grad_ratio": 0.5696,
+            "judge_mac100": 0.8001,
+            "judge_m1": 0.8932
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 82.9351,
+              "brain_hu_mae": 10.8737,
+              "bone_hu_mae": 275.2432,
+              "skull_edge_mae": 289.2442,
+              "psnr": 24.6226,
+              "ssim": 0.8212,
+              "hf_fft_err": 0.5815,
+              "grad_ratio": 0.436,
+              "judge_mac100": 0.8048,
+              "judge_m1": 0.8974
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.5026,
+              "brain_hu_mae": 4.6421,
+              "bone_hu_mae": 184.6419,
+              "skull_edge_mae": 206.3213,
+              "psnr": 27.2321,
+              "ssim": 0.868,
+              "hf_fft_err": 0.1035,
+              "grad_ratio": 0.6804,
+              "judge_mac100": 0.8135,
+              "judge_m1": 0.9007
+            },
+            "synthrad2025": {
+              "head_hu_mae": 65.7202,
+              "brain_hu_mae": 5.5812,
+              "bone_hu_mae": 187.0507,
+              "skull_edge_mae": 205.6095,
+              "psnr": 27.2586,
+              "ssim": 0.8342,
+              "hf_fft_err": 0.0621,
+              "grad_ratio": 0.8636,
+              "judge_mac100": 0.7248,
+              "judge_m1": 0.8427
+            }
+          }
+        }
+      }
+    },
+    "v5_photosharp_29m": {
+      "params_m": 28.58,
+      "family": "v5-PhotoSharp 0.67mm 3D U-Net + Dual-Scale PatchGAN + Balanced FFT",
+      "eval_sec_total": 57.3,
+      "sec_per_scan": 0.63,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 73.9957,
+            "brain_hu_mae": 8.463,
+            "bone_hu_mae": 238.9988,
+            "skull_edge_mae": 256.7276,
+            "psnr": 25.643,
+            "ssim": 0.8394,
+            "hf_fft_err": 0.3812,
+            "grad_ratio": 0.6051,
+            "judge_mac100": 0.8078,
+            "judge_m1": 0.898
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 84.0336,
+              "brain_hu_mae": 11.0876,
+              "bone_hu_mae": 277.1471,
+              "skull_edge_mae": 291.8946,
+              "psnr": 24.5459,
+              "ssim": 0.8194,
+              "hf_fft_err": 0.5777,
+              "grad_ratio": 0.4832,
+              "judge_mac100": 0.8056,
+              "judge_m1": 0.8973
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.8247,
+              "brain_hu_mae": 4.7577,
+              "bone_hu_mae": 185.1423,
+              "skull_edge_mae": 207.08,
+              "psnr": 27.1918,
+              "ssim": 0.8676,
+              "hf_fft_err": 0.1039,
+              "grad_ratio": 0.7773,
+              "judge_mac100": 0.811,
+              "judge_m1": 0.8991
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 66.8627,
+            "brain_hu_mae": 5.7158,
+            "bone_hu_mae": 185.8946,
+            "skull_edge_mae": 209.3659,
+            "psnr": 27.1475,
+            "ssim": 0.8321,
+            "hf_fft_err": 0.0649,
+            "grad_ratio": 0.9606,
+            "judge_mac100": 0.7212,
+            "judge_m1": 0.8375
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 66.8627,
+              "brain_hu_mae": 5.7158,
+              "bone_hu_mae": 185.8946,
+              "skull_edge_mae": 209.3659,
+              "psnr": 27.1475,
+              "ssim": 0.8321,
+              "hf_fft_err": 0.0649,
+              "grad_ratio": 0.9606,
+              "judge_mac100": 0.7212,
+              "judge_m1": 0.8375
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 73.2903,
+            "brain_hu_mae": 8.1913,
+            "bone_hu_mae": 233.7467,
+            "skull_edge_mae": 252.0434,
+            "psnr": 25.7918,
+            "ssim": 0.8387,
+            "hf_fft_err": 0.35,
+            "grad_ratio": 0.6403,
+            "judge_mac100": 0.7993,
+            "judge_m1": 0.892
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 84.0336,
+              "brain_hu_mae": 11.0876,
+              "bone_hu_mae": 277.1471,
+              "skull_edge_mae": 291.8946,
+              "psnr": 24.5459,
+              "ssim": 0.8194,
+              "hf_fft_err": 0.5777,
+              "grad_ratio": 0.4832,
+              "judge_mac100": 0.8056,
+              "judge_m1": 0.8973
+            },
+            "synthrad2023": {
+              "head_hu_mae": 59.8247,
+              "brain_hu_mae": 4.7577,
+              "bone_hu_mae": 185.1423,
+              "skull_edge_mae": 207.08,
+              "psnr": 27.1918,
+              "ssim": 0.8676,
+              "hf_fft_err": 0.1039,
+              "grad_ratio": 0.7773,
+              "judge_mac100": 0.811,
+              "judge_m1": 0.8991
+            },
+            "synthrad2025": {
+              "head_hu_mae": 66.8627,
+              "brain_hu_mae": 5.7158,
+              "bone_hu_mae": 185.8946,
+              "skull_edge_mae": 209.3659,
+              "psnr": 27.1475,
+              "ssim": 0.8321,
+              "hf_fft_err": 0.0649,
+              "grad_ratio": 0.9606,
+              "judge_mac100": 0.7212,
+              "judge_m1": 0.8375
+            }
+          }
+        }
+      }
+    },
+    "v5_wm_bridge_240m_k1": {
+      "params_m": 239.69,
+      "family": "kart-wm 3D Diffusion-Forcing DiT on BFL FLUX.2 Latents + Flow Bridge (K=1)",
+      "eval_sec_total": 336.0,
+      "sec_per_scan": 3.69,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 91.1602,
+            "brain_hu_mae": 9.9668,
+            "bone_hu_mae": 260.2577,
+            "skull_edge_mae": 303.0387,
+            "psnr": 24.0782,
+            "ssim": 0.8085,
+            "hf_fft_err": 0.4212,
+            "grad_ratio": 0.91,
+            "judge_mac100": 0.7372,
+            "judge_m1": 0.8243
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 108.1134,
+              "brain_hu_mae": 13.3836,
+              "bone_hu_mae": 303.4769,
+              "skull_edge_mae": 350.1278,
+              "psnr": 22.5776,
+              "ssim": 0.772,
+              "hf_fft_err": 0.641,
+              "grad_ratio": 0.9225,
+              "judge_mac100": 0.705,
+              "judge_m1": 0.7805
+            },
+            "synthrad2023": {
+              "head_hu_mae": 67.2264,
+              "brain_hu_mae": 5.1432,
+              "bone_hu_mae": 199.2422,
+              "skull_edge_mae": 236.56,
+              "psnr": 26.1966,
+              "ssim": 0.86,
+              "hf_fft_err": 0.111,
+              "grad_ratio": 0.8922,
+              "judge_mac100": 0.7826,
+              "judge_m1": 0.8862
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 74.0963,
+            "brain_hu_mae": 5.8481,
+            "bone_hu_mae": 202.2289,
+            "skull_edge_mae": 256.1807,
+            "psnr": 26.0178,
+            "ssim": 0.8237,
+            "hf_fft_err": 0.0616,
+            "grad_ratio": 0.8206,
+            "judge_mac100": 0.6793,
+            "judge_m1": 0.7895
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 74.0963,
+              "brain_hu_mae": 5.8481,
+              "bone_hu_mae": 202.2289,
+              "skull_edge_mae": 256.1807,
+              "psnr": 26.0178,
+              "ssim": 0.8237,
+              "hf_fft_err": 0.0616,
+              "grad_ratio": 0.8206,
+              "judge_mac100": 0.6793,
+              "judge_m1": 0.7895
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 89.4726,
+            "brain_hu_mae": 9.5595,
+            "bone_hu_mae": 254.5185,
+            "skull_edge_mae": 298.4044,
+            "psnr": 24.27,
+            "ssim": 0.81,
+            "hf_fft_err": 0.3857,
+            "grad_ratio": 0.9011,
+            "judge_mac100": 0.7314,
+            "judge_m1": 0.8209
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 108.1134,
+              "brain_hu_mae": 13.3836,
+              "bone_hu_mae": 303.4769,
+              "skull_edge_mae": 350.1278,
+              "psnr": 22.5776,
+              "ssim": 0.772,
+              "hf_fft_err": 0.641,
+              "grad_ratio": 0.9225,
+              "judge_mac100": 0.705,
+              "judge_m1": 0.7805
+            },
+            "synthrad2023": {
+              "head_hu_mae": 67.2264,
+              "brain_hu_mae": 5.1432,
+              "bone_hu_mae": 199.2422,
+              "skull_edge_mae": 236.56,
+              "psnr": 26.1966,
+              "ssim": 0.86,
+              "hf_fft_err": 0.111,
+              "grad_ratio": 0.8922,
+              "judge_mac100": 0.7826,
+              "judge_m1": 0.8862
+            },
+            "synthrad2025": {
+              "head_hu_mae": 74.0963,
+              "brain_hu_mae": 5.8481,
+              "bone_hu_mae": 202.2289,
+              "skull_edge_mae": 256.1807,
+              "psnr": 26.0178,
+              "ssim": 0.8237,
+              "hf_fft_err": 0.0616,
+              "grad_ratio": 0.8206,
+              "judge_mac100": 0.6793,
+              "judge_m1": 0.7895
+            }
+          }
+        }
+      }
+    },
+    "v5_wm_bridge_240m_k2": {
+      "params_m": 239.69,
+      "family": "kart-wm 3D Diffusion-Forcing DiT on BFL FLUX.2 Latents + Flow Bridge (K=2)",
+      "eval_sec_total": 671.9,
+      "sec_per_scan": 7.38,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 88.1578,
+            "brain_hu_mae": 10.0683,
+            "bone_hu_mae": 249.7072,
+            "skull_edge_mae": 292.9654,
+            "psnr": 24.374,
+            "ssim": 0.8083,
+            "hf_fft_err": 0.4358,
+            "grad_ratio": 0.9154,
+            "judge_mac100": 0.6872,
+            "judge_m1": 0.7651
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 104.967,
+              "brain_hu_mae": 13.7919,
+              "bone_hu_mae": 291.0721,
+              "skull_edge_mae": 337.9395,
+              "psnr": 22.862,
+              "ssim": 0.7666,
+              "hf_fft_err": 0.665,
+              "grad_ratio": 0.9665,
+              "judge_mac100": 0.6102,
+              "judge_m1": 0.6744
+            },
+            "synthrad2023": {
+              "head_hu_mae": 64.4273,
+              "brain_hu_mae": 4.8114,
+              "bone_hu_mae": 191.3098,
+              "skull_edge_mae": 229.4724,
+              "psnr": 26.5084,
+              "ssim": 0.8671,
+              "hf_fft_err": 0.1123,
+              "grad_ratio": 0.8434,
+              "judge_mac100": 0.7959,
+              "judge_m1": 0.8932
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 71.4029,
+            "brain_hu_mae": 5.4463,
+            "bone_hu_mae": 194.7463,
+            "skull_edge_mae": 249.7301,
+            "psnr": 26.2855,
+            "ssim": 0.831,
+            "hf_fft_err": 0.0625,
+            "grad_ratio": 0.7277,
+            "judge_mac100": 0.6889,
+            "judge_m1": 0.7965
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 71.4029,
+              "brain_hu_mae": 5.4463,
+              "bone_hu_mae": 194.7463,
+              "skull_edge_mae": 249.7301,
+              "psnr": 26.2855,
+              "ssim": 0.831,
+              "hf_fft_err": 0.0625,
+              "grad_ratio": 0.7277,
+              "judge_mac100": 0.6889,
+              "judge_m1": 0.7965
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 86.5008,
+            "brain_hu_mae": 9.6112,
+            "bone_hu_mae": 244.2715,
+            "skull_edge_mae": 288.6893,
+            "psnr": 24.563,
+            "ssim": 0.8105,
+            "hf_fft_err": 0.3989,
+            "grad_ratio": 0.8969,
+            "judge_mac100": 0.6874,
+            "judge_m1": 0.7682
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 104.967,
+              "brain_hu_mae": 13.7919,
+              "bone_hu_mae": 291.0721,
+              "skull_edge_mae": 337.9395,
+              "psnr": 22.862,
+              "ssim": 0.7666,
+              "hf_fft_err": 0.665,
+              "grad_ratio": 0.9665,
+              "judge_mac100": 0.6102,
+              "judge_m1": 0.6744
+            },
+            "synthrad2023": {
+              "head_hu_mae": 64.4273,
+              "brain_hu_mae": 4.8114,
+              "bone_hu_mae": 191.3098,
+              "skull_edge_mae": 229.4724,
+              "psnr": 26.5084,
+              "ssim": 0.8671,
+              "hf_fft_err": 0.1123,
+              "grad_ratio": 0.8434,
+              "judge_mac100": 0.7959,
+              "judge_m1": 0.8932
+            },
+            "synthrad2025": {
+              "head_hu_mae": 71.4029,
+              "brain_hu_mae": 5.4463,
+              "bone_hu_mae": 194.7463,
+              "skull_edge_mae": 249.7301,
+              "psnr": 26.2855,
+              "ssim": 0.831,
+              "hf_fft_err": 0.0625,
+              "grad_ratio": 0.7277,
+              "judge_mac100": 0.6889,
+              "judge_m1": 0.7965
+            }
+          }
+        }
+      }
+    },
+    "v5_flux2_lora_3d_4b": {
+      "params_m": 3971.9,
+      "family": "Black Forest Labs FLUX.2-klein-base-4B + r=64 LoRA (Zero-Drift Non-AR 3D Context)",
+      "eval_sec_total": 5698.7,
+      "sec_per_scan": 62.62,
+      "splits": {
+        "v1_old_locked_test": {
+          "n_scans": 82,
+          "metrics": {
+            "head_hu_mae": 94.6154,
+            "brain_hu_mae": 11.1906,
+            "bone_hu_mae": 259.113,
+            "skull_edge_mae": 301.6838,
+            "psnr": 24.12,
+            "ssim": 0.7656,
+            "hf_fft_err": 0.4834,
+            "grad_ratio": 1.2245,
+            "judge_mac100": 0.6657,
+            "judge_m1": 0.7226
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 115.1212,
+              "brain_hu_mae": 15.5902,
+              "bone_hu_mae": 304.2617,
+              "skull_edge_mae": 349.413,
+              "psnr": 22.525,
+              "ssim": 0.7163,
+              "hf_fft_err": 0.7316,
+              "grad_ratio": 1.2372,
+              "judge_mac100": 0.5748,
+              "judge_m1": 0.6031
+            },
+            "synthrad2023": {
+              "head_hu_mae": 65.666,
+              "brain_hu_mae": 4.9795,
+              "bone_hu_mae": 195.3736,
+              "skull_edge_mae": 234.3015,
+              "psnr": 26.3717,
+              "ssim": 0.8353,
+              "hf_fft_err": 0.133,
+              "grad_ratio": 1.2066,
+              "judge_mac100": 0.7939,
+              "judge_m1": 0.8913
+            }
+          }
+        },
+        "v2_new_locked_test": {
+          "n_scans": 9,
+          "metrics": {
+            "head_hu_mae": 74.0271,
+            "brain_hu_mae": 5.5432,
+            "bone_hu_mae": 207.6894,
+            "skull_edge_mae": 258.7653,
+            "psnr": 26.0677,
+            "ssim": 0.7934,
+            "hf_fft_err": 0.0914,
+            "grad_ratio": 1.5671,
+            "judge_mac100": 0.7095,
+            "judge_m1": 0.8264
+          },
+          "by_cohort": {
+            "synthrad2025": {
+              "head_hu_mae": 74.0271,
+              "brain_hu_mae": 5.5432,
+              "bone_hu_mae": 207.6894,
+              "skull_edge_mae": 258.7653,
+              "psnr": 26.0677,
+              "ssim": 0.7934,
+              "hf_fft_err": 0.0914,
+              "grad_ratio": 1.5671,
+              "judge_mac100": 0.7095,
+              "judge_m1": 0.8264
+            }
+          }
+        },
+        "all_locked_test": {
+          "n_scans": 91,
+          "metrics": {
+            "head_hu_mae": 92.5792,
+            "brain_hu_mae": 10.6321,
+            "bone_hu_mae": 254.0271,
+            "skull_edge_mae": 297.4391,
+            "psnr": 24.3126,
+            "ssim": 0.7684,
+            "hf_fft_err": 0.4447,
+            "grad_ratio": 1.2584,
+            "judge_mac100": 0.67,
+            "judge_m1": 0.7329
+          },
+          "by_cohort": {
+            "sunyatsen": {
+              "head_hu_mae": 115.1212,
+              "brain_hu_mae": 15.5902,
+              "bone_hu_mae": 304.2617,
+              "skull_edge_mae": 349.413,
+              "psnr": 22.525,
+              "ssim": 0.7163,
+              "hf_fft_err": 0.7316,
+              "grad_ratio": 1.2372,
+              "judge_mac100": 0.5748,
+              "judge_m1": 0.6031
+            },
+            "synthrad2023": {
+              "head_hu_mae": 65.666,
+              "brain_hu_mae": 4.9795,
+              "bone_hu_mae": 195.3736,
+              "skull_edge_mae": 234.3015,
+              "psnr": 26.3717,
+              "ssim": 0.8353,
+              "hf_fft_err": 0.133,
+              "grad_ratio": 1.2066,
+              "judge_mac100": 0.7939,
+              "judge_m1": 0.8913
+            },
+            "synthrad2025": {
+              "head_hu_mae": 74.0271,
+              "brain_hu_mae": 5.5432,
+              "bone_hu_mae": 207.6894,
+              "skull_edge_mae": 258.7653,
+              "psnr": 26.0677,
+              "ssim": 0.7934,
+              "hf_fft_err": 0.0914,
+              "grad_ratio": 1.5671,
+              "judge_mac100": 0.7095,
+              "judge_m1": 0.8264
+            }
+          }
+        }
+      }
+    }
+  },
+  "radial_fft_psd": {
+    "freqs": [
+      0.0104,
+      0.0312,
+      0.0521,
+      0.0729,
+      0.0938,
+      0.1146,
+      0.1354,
+      0.1562,
+      0.1771,
+      0.1979,
+      0.2188,
+      0.2396,
+      0.2604,
+      0.2812,
+      0.3021,
+      0.3229,
+      0.3438,
+      0.3646,
+      0.3854,
+      0.4062,
+      0.4271,
+      0.4479,
+      0.4688,
+      0.4896
+    ],
+    "n_scans": 6,
+    "curves": {
+      "ground_truth": [
+        2.1876,
+        1.1036,
+        0.4201,
+        -0.0454,
+        -0.4106,
+        -0.6769,
+        -0.9268,
+        -1.149,
+        -1.3556,
+        -1.5383,
+        -1.7209,
+        -1.8923,
+        -2.0485,
+        -2.1733,
+        -2.3036,
+        -2.4715,
+        -2.5832,
+        -2.7016,
+        -2.8452,
+        -2.9757,
+        -3.0424,
+        -3.1444,
+        -3.2388,
+        -3.28
+      ],
+      "v4_fullhu_28m": [
+        2.2588,
+        1.1455,
+        0.4053,
+        -0.1252,
+        -0.5681,
+        -0.9346,
+        -1.2854,
+        -1.5809,
+        -1.8516,
+        -2.1021,
+        -2.3056,
+        -2.4705,
+        -2.6441,
+        -2.7154,
+        -2.7985,
+        -2.9797,
+        -3.0165,
+        -3.0745,
+        -3.2124,
+        -3.3508,
+        -3.351,
+        -3.4133,
+        -3.4892,
+        -3.4616
+      ],
+      "v5_clean_29m": [
+        2.1899,
+        1.0784,
+        0.3467,
+        -0.1692,
+        -0.6011,
+        -0.9668,
+        -1.3277,
+        -1.6349,
+        -1.9104,
+        -2.1673,
+        -2.3767,
+        -2.5448,
+        -2.7083,
+        -2.7979,
+        -2.8929,
+        -3.0477,
+        -3.1013,
+        -3.1722,
+        -3.302,
+        -3.4258,
+        -3.4569,
+        -3.5028,
+        -3.5558,
+        -3.5616
+      ],
+      "v5_photosharp_29m": [
+        2.2112,
+        1.1032,
+        0.3946,
+        -0.0947,
+        -0.4733,
+        -0.7403,
+        -0.9676,
+        -1.1666,
+        -1.366,
+        -1.5727,
+        -1.7978,
+        -2.0418,
+        -2.2986,
+        -2.5098,
+        -2.7002,
+        -2.9139,
+        -3.0092,
+        -3.0985,
+        -3.2223,
+        -3.3342,
+        -3.3469,
+        -3.4255,
+        -3.507,
+        -3.4937
+      ],
+      "v5_wm_bridge_240m_k1": [
+        2.2116,
+        1.1332,
+        0.453,
+        -0.0189,
+        -0.4135,
+        -0.7229,
+        -1.0011,
+        -1.2462,
+        -1.4607,
+        -1.642,
+        -1.8227,
+        -1.9845,
+        -2.1611,
+        -2.3051,
+        -2.4486,
+        -2.5963,
+        -2.6919,
+        -2.792,
+        -2.8997,
+        -3.0008,
+        -3.0532,
+        -3.1265,
+        -3.2094,
+        -3.2337
+      ],
+      "v5_flux2_lora_3d_4b": [
+        2.1852,
+        1.0817,
+        0.4074,
+        -0.1047,
+        -0.514,
+        -0.7908,
+        -1.0526,
+        -1.2442,
+        -1.4043,
+        -1.5498,
+        -1.6736,
+        -1.7904,
+        -1.9252,
+        -1.9942,
+        -2.0825,
+        -2.214,
+        -2.27,
+        -2.3428,
+        -2.4665,
+        -2.5582,
+        -2.5841,
+        -2.6885,
+        -2.7599,
+        -2.7548
+      ]
+    }
+  }
+}
